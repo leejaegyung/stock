@@ -73,7 +73,7 @@ def _external_factor(verdict: str | None, analyst: dict | None) -> tuple[int, st
         elif aligned == 1:
             tone = f"애널리스트 컨센서스가 결론을 뒷받침 (n={n})"
         elif aligned <= -1:
-            tone = f"⚠ 애널리스트 컨센서스와 결론이 상반 (n={n}) — 재확인 필요"
+            tone = f"애널리스트 컨센서스와 결론이 상반 (n={n}) — 재확인 필요"
         else:
             tone = f"애널리스트 컨센서스는 중립 (n={n})"
 
@@ -100,8 +100,8 @@ def _track_record_reason(grade: str, track_record: dict | None) -> str | None:
     n = rec["count"]
     avg = rec.get("avg_pnl_pct") or 0.0
     if wr >= 0.55:
-        return f"📊 실전 검증: 확신도 '{grade}' 등급 모의투자 승률 {round(wr * 100)}% ({n}건, 평균 {avg:+.1f}%)"
-    return f"⚠ 실전 검증: 확신도 '{grade}' 등급 모의투자 승률 {round(wr * 100)}% ({n}건) — 최근 성과가 기대보다 낮습니다"
+        return f"실전 검증: 확신도 '{grade}' 등급 모의투자 승률 {round(wr * 100)}% ({n}건, 평균 {avg:+.1f}%)"
+    return f"실전 검증: 확신도 '{grade}' 등급 모의투자 승률 {round(wr * 100)}% ({n}건) — 최근 성과가 기대보다 낮습니다"
 
 
 def analysis_confidence(

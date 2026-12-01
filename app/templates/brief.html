@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>📈 아침 브리핑 — {{ date }}</title>
+  <title>아침 브리핑 — {{ date }}</title>
   <style>
     :root {
       --bg: #0f1117; --surface: #1a1d27; --border: #2a2d3a;
@@ -56,13 +56,13 @@
 </head>
 <body>
 <div class="container">
-  <h1>📈 아침 브리핑</h1>
+  <h1>아침 브리핑</h1>
   <p class="meta">{{ date }} &nbsp;|&nbsp; {{ stock_count }}개 종목 분석
     <a class="refresh" href="/">↻ 새로고침</a>
   </p>
 
   <!-- 시장 섹션 -->
-  <h2>🌍 오늘의 시장</h2>
+  <h2>오늘의 시장</h2>
   <div class="card">
     <div class="kv">
       {% for k, v in macro_kv.items() %}
@@ -75,11 +75,11 @@
   </div>
 
   <!-- 종목별 섹션 -->
-  <h2>📊 보유 종목별 브리핑</h2>
+  <h2>보유 종목별 브리핑</h2>
   {% for stock in stocks %}
   <div class="card">
     <h3>{{ stock.ticker }} [{{ stock.market }}] &nbsp;
-      <span class="verdict verdict-{{ stock.verdict }}">{{ stock.verdict_emoji }}{{ stock.verdict }}</span>
+      <span class="verdict verdict-{{ stock.verdict }}">{{ stock.verdict }}</span>
       <small style="color:var(--muted)">확신도 {{ stock.confidence }}</small>
     </h3>
 
@@ -100,11 +100,11 @@
 
     {% if stock.warnings %}
     {% for w in stock.warnings %}
-    <div class="warning">⚠️ {{ w }}</div>
+    <div class="warning">{{ w }}</div>
     {% endfor %}
     {% endif %}
 
-    <div class="reflection">🔍 Reflection: {{ stock.reflection_note }}</div>
+    <div class="reflection">Reflection: {{ stock.reflection_note }}</div>
   </div>
   {% endfor %}
 

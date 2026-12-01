@@ -462,8 +462,15 @@ def _parse_metrics_md(md: str) -> dict:
     ]
     if parsed_fac:
         out["confidence_factors"] = parsed_fac
-    bull = re.findall(r"^\s*-\s*🟢\s*(.+?)\s*$", md, re.M)
-    bear = re.findall(r"^\s*-\s*🔴\s*(.+?)\s*$", md, re.M)
+    def _section_bullets(heading: str) -> list[str]:
+        """'**강세 신호 (Bull)**' 같은 소제목 아래, 다음 소제목·빈 줄 전까지의 '- ' 불릿만 뽑는다."""
+        m = re.search(re.escape(heading) + r"\n((?:\s*-\s.+\n?)+)", md)
+        if not m:
+            return []
+        return [re.sub(r"^\s*-\s*", "", line).strip() for line in m.group(1).splitlines() if line.strip()]
+
+    bull = _section_bullets("**강세 신호 (Bull)**")
+    bear = _section_bullets("**약세·리스크 신호 (Bear)**")
     out["bull_count"] = len(bull)
     out["bear_count"] = len(bear)
     out["key_reasons"] = (bull or bear)[:3]

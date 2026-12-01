@@ -145,4 +145,4 @@ def test_track_record_shown_when_enough_samples():
 
 def test_track_record_warns_on_poor_performance():
     r = _score(track_record={"상": {"count": 10, "win_rate": 0.3, "avg_pnl_pct": -2.1}})
-    assert any("⚠" in x and "실전 검증" in x for x in r["reasons"])
+    assert any("실전 검증" in x and "기대보다 낮습니다" in x for x in r["reasons"])

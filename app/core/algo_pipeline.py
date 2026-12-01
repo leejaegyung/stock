@@ -647,7 +647,6 @@ def _stock_report_md(
     total = ts + fs + ms + ns
     vd, _band_cf = _verdict(total)
     cf = (conf or {}).get("grade", _band_cf)
-    emoji = {"매수": "🟢", "추가매수": "🔵", "보유": "🟡", "매도": "🔴"}.get(vd, "⚪")
     name = fund.get("info", {}).get("shortName", ticker)
     info = fund.get("info", {})
 
@@ -657,7 +656,7 @@ def _stock_report_md(
 
     L: list[str] = [
         f"## {ticker} [{market}] — {name}",
-        f"- **결론**: {emoji} **{vd}** ({conf_str}) | 종합점수: {total}/100",
+        f"- **결론**: **{vd}** ({conf_str}) | 종합점수: {total}/100",
         f"  - 기술 {ts}/30 · 펀더멘털 {fs}/40 · 거시 {ms}/20 · 뉴스 {ns}/10",
         "",
     ]
@@ -671,7 +670,7 @@ def _stock_report_md(
         for r in conf.get("reasons", []):
             L.append(f"  - {r}")
         for h in conf.get("hints", []):
-            L.append(f"  - 💡 {h}")
+            L.append(f"  - {h}")
         L.append("")
 
     # 기술적
@@ -696,13 +695,13 @@ def _stock_report_md(
     if pattern or breakout:
         L.append("**차트 패턴 분석** (학술 근거: Lo·Mamaysky·Wang 2000, Brock·Lakonishok·LeBaron 1992)")
         if pattern:
-            icon = {"bull": "🟢", "bear": "🔴"}.get(pattern["bias"], "🟡")
-            L.append(f"- {icon} {pattern['name']}")
+            bias_label = {"bull": "강세", "bear": "약세"}.get(pattern["bias"], "중립")
+            L.append(f"- {pattern['name']} ({bias_label})")
         else:
             L.append("- 뚜렷한 전형적 패턴 없음")
         if breakout:
-            icon = "🟢" if breakout["bias"] == "bull" else "🔴"
-            L.append(f"- {icon} {breakout['name']}")
+            bias_label = "강세" if breakout["bias"] == "bull" else "약세"
+            L.append(f"- {breakout['name']} ({bias_label})")
         L.append("")
     elif ta.get("ok"):
         L.append("**차트 패턴 분석** (학술 근거: Lo·Mamaysky·Wang 2000, Brock·Lakonishok·LeBaron 1992)")
@@ -752,10 +751,10 @@ def _stock_report_md(
     # Bull / Bear
     if bulls:
         L.append("**강세 신호 (Bull)**")
-        for s in bulls[:4]:  L.append(f"  - 🟢 {s}")
+        for s in bulls[:4]:  L.append(f"  - {s}")
     if bears:
         L.append("**약세·리스크 신호 (Bear)**")
-        for s in bears[:4]:  L.append(f"  - 🔴 {s}")
+        for s in bears[:4]:  L.append(f"  - {s}")
     if bulls or bears:  L.append("")
 
     # 뉴스
@@ -976,20 +975,20 @@ def _format_brief(date_str: str, macro: dict, results: list[dict]) -> str:
     cape_j = f" → {cape_judgment(cape_v)}" if cape_v else ""
 
     L = [
-        f"# 📈 아침 브리핑 (알고리즘) — {date_str}",
+        f"# 아침 브리핑 (알고리즘) — {date_str}",
         "",
-        "## 🌍 오늘의 시장",
+        "## 오늘의 시장",
         f"- VIX: **{_f(vix_v)}** | CAPE: **{_f(cape_v)}**{cape_j} | 금: {_f(gold_v, '${:,.0f}')}",
         f"- USD/KRW: {_f(ukrw_v, '{:,.0f}원')} | 미국 10Y 금리: {_f(r10y_v, '{:.2f}%')}",
         "",
-        "## 📊 보유 종목별 브리핑",
+        "## 보유 종목별 브리핑",
     ]
 
     for r in results:
         ticker = r["ticker"]
         market = r.get("market", "")
         if "error" in r:
-            L.append(f"### {ticker} [{market}] — ⚠️ 오류: {r['error']}")
+            L.append(f"### {ticker} [{market}] — 오류: {r['error']}")
             continue
 
         advice = r.get("advice", {})
@@ -997,10 +996,9 @@ def _format_brief(date_str: str, macro: dict, results: list[dict]) -> str:
         cf     = advice.get("confidence", "-")
         scores = r.get("scores", {})
         quant  = r.get("quant_risk", {})
-        emoji  = {"매수": "🟢", "추가매수": "🔵", "보유": "🟡", "매도": "🔴"}.get(vd, "⚪")
 
         L.append(f"### {ticker} [{market}]")
-        L.append(f"- **결론**: {emoji} **{vd}** (확신도: {cf}) | 종합점수: {scores.get('total', '-')}/100")
+        L.append(f"- **결론**: **{vd}** (확신도: {cf}) | 종합점수: {scores.get('total', '-')}/100")
         for reason in advice.get("key_reasons", [])[:3]:
             L.append(f"- {reason}")
         L.append(
@@ -1016,11 +1014,11 @@ def _format_brief(date_str: str, macro: dict, results: list[dict]) -> str:
         if quant.get("cashflow_pattern"):
             L.append(f"- 현금흐름: {quant['cashflow_pattern']}")
         for w in advice.get("warnings", [])[:2]:
-            L.append(f"- ⚠️ {w}")
+            L.append(f"- {w}")
         L.append("")
 
     L += [
-        "## ⚠️ 면책",
+        "## 면책",
         "본 브리핑은 알고리즘 기반 정보 제공 목적이며 투자 자문이 아닙니다. "
         "모든 수치·승률·기대값은 가정에 근거한 추정치이며 "
         "최종 투자 판단과 책임은 사용자에게 있습니다.",

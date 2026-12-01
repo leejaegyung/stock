@@ -99,7 +99,7 @@ def trade_plan_md(tp: dict | None, market: str, held: bool = True) -> list[str]:
 
     if not held:
         if vd == "매도":
-            lines.append(f"- ⚠ 현재 신호는 매도(비선호) — 신규 진입은 보류를 권장합니다.")
+            lines.append("- 현재 신호는 매도(비선호) — 신규 진입은 보류를 권장합니다.")
             lines.append(f"- 그래도 지켜본다면 참고 구간: {f(tp['entry_low'])} ~ {f(tp['entry_high'])}, 손절 {f(tp['stop'])}")
         else:
             lines.append(f"- 신규 진입 희망가: {f(tp['entry_low'])} ~ {f(tp['entry_high'])} (현재 {f(tp['price'])})")

@@ -357,7 +357,6 @@ input[type="number"],input[inputmode="numeric"]{font-variant-numeric:tabular-num
 .pa-guide{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .pa-guide summary{padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--sub);cursor:pointer;list-style:none;background:var(--card-2)}
 .pa-guide summary::-webkit-details-marker{display:none}
-.pa-guide summary::before{content:'📖 ';}
 .pa-guide[open] summary{border-bottom:1px solid var(--line)}
 .pa-guide .g-row{padding:9px 12px;border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.6}
 .pa-guide .g-row:last-child{border-bottom:none}
@@ -719,7 +718,7 @@ html.modal-lock,html.modal-lock body{overflow:hidden}
     </div>
     <div class="box">
       <div class="box-head">
-        <span class="box-title">📡 종목 스캐너</span>
+        <span class="box-title">종목 스캐너</span>
         <span class="box-sub" id="scan-meta">S&amp;P 500 + KOSPI 대형주 · 관심종목 제외</span>
         <button class="btn btn-link" onclick="loadScanner(true)">새로고침</button>
       </div>
@@ -936,14 +935,14 @@ html.modal-lock,html.modal-lock body{overflow:hidden}
   <!-- 자동 매매 (모의투자) -->
   <div class="box" id="paper-box">
     <div class="box-head">
-      <span class="box-title">🤖 자동 매매 (모의투자)</span>
+      <span class="box-title">자동 매매 (모의투자)</span>
       <span class="box-sub" style="flex:1" id="paper-meta">관심종목의 매수·추가매수 신호를 따라가는 가상 매매</span>
       <button class="btn btn-link" onclick="loadPaperTrading()">새로고침</button>
       <button class="btn btn-primary btn-sm" id="paper-run" onclick="runPaperTrade()">지금 실행</button>
     </div>
     <div style="padding:8px 12px;font-size:11px;color:var(--mute);background:var(--panel2,rgba(127,127,127,.06));border-bottom:1px solid var(--line);line-height:1.5">
-      ⚠ <b>실제 자금이 전혀 오가지 않는 가상 시뮬레이션</b>입니다. 실제 증권 계좌·실제 주문과는 무관하며, 우리 알고리즘의 매매 판단이 실전에서 어땠을지 데이터로 검증하기 위한 학습용 기능입니다.<br>
-      ⏱ 직접 실행하지 않아도 <b>장중 15분마다 자동으로</b> 실시간 가격을 반영해 청산·신규 진입을 판단합니다 (미국·한국 중 한쪽이라도 열려 있으면 동작, 둘 다 마감이면 대기). "지금 실행"은 바로 한 번 더 돌려보고 싶을 때만 누르세요.
+      <b>실제 자금이 전혀 오가지 않는 가상 시뮬레이션</b>입니다. 실제 증권 계좌·실제 주문과는 무관하며, 우리 알고리즘의 매매 판단이 실전에서 어땠을지 데이터로 검증하기 위한 학습용 기능입니다.<br>
+      직접 실행하지 않아도 <b>장중 15분마다 자동으로</b> 실시간 가격을 반영해 청산·신규 진입을 판단합니다 (미국·한국 중 한쪽이라도 열려 있으면 동작, 둘 다 마감이면 대기). "지금 실행"은 바로 한 번 더 돌려보고 싶을 때만 누르세요.
     </div>
     <div id="paper-body" class="box-body">
       <div style="font-size:12px;color:var(--mute)"><span class="spin"></span> 모의투자 현황 불러오는 중…</div>
@@ -1119,7 +1118,7 @@ document.addEventListener('visibilitychange', () => {
 function notifyDone(msg, onClick){
   const el = document.createElement('div');
   el.className = 'toast done';
-  el.textContent = '✓ ' + msg;
+  el.textContent = msg;
   if (onClick){ el.onclick = () => { onClick(); el.remove(); }; }
   document.getElementById('toast').appendChild(el);
   setTimeout(() => el.remove(), 9000);
@@ -1179,7 +1178,7 @@ const MACRO_TIPS = {
   NASDAQ:{title:'NASDAQ',body:'기술주·성장주 중심 미국 주식 지수.<br><span class="tt-pos">↑ 높을수록</span>: 기술주 강세, 성장 기대<br><span class="tt-neg">↓ 낮을수록</span>: 금리 상승기 밸류에이션 부담'},
   VIX:{title:'VIX (공포 지수)',body:'S&amp;P 500 옵션으로 산출한 30일 예상 변동성.<br><span class="tt-pos">10~15</span>: 시장 안정&nbsp;&nbsp;<span class="tt-warn">15~20</span>: 보통<br><span class="tt-warn">20~30</span>: 경계·불안&nbsp;&nbsp;<span class="tt-neg">30+</span>: 극도의 공포'},
   '10Y':{title:'미국 10년물 국채 금리',body:'글로벌 금리의 기준선.<br><span class="tt-neg">↑ 높을수록</span>: 인플레이션 우려, 주식 밸류에이션↓<br><span class="tt-pos">↓ 낮을수록</span>: 경기 침체 우려, 안전자산 선호'},
-  CAPE:{title:'CAPE (Shiller PE)',body:'10년 평균 실질이익 기준 주가수익비율.<br><span class="tt-pos">~15</span>: 저평가&nbsp;&nbsp;15~25: 적정<br><span class="tt-warn">25~35</span>: 고평가&nbsp;&nbsp;<span class="tt-neg">35+</span>: 버블 수준 경고 ⚠'},
+  CAPE:{title:'CAPE (Shiller PE)',body:'10년 평균 실질이익 기준 주가수익비율.<br><span class="tt-pos">~15</span>: 저평가&nbsp;&nbsp;15~25: 적정<br><span class="tt-warn">25~35</span>: 고평가&nbsp;&nbsp;<span class="tt-neg">35+</span>: 버블 수준 경고'},
   Gold:{title:'Gold (금 현물, USD/oz)',body:'대표적 안전자산 · 인플레이션 헤지 수단.<br><span class="tt-pos">↑ 높을수록</span>: 안전자산 선호, 달러 약세<br><span class="tt-neg">↓ 낮을수록</span>: 위험자산 선호, 달러 강세'},
 };
 const TIP_ALIAS = {'S&P 500':'S&P500','10Y 금리':'10Y'};
@@ -1326,7 +1325,7 @@ function newsRowHtml(n){
       <span class="news-time">${esc(n.published_at)}</span>
     </div>
     <div>${hl}</div>
-    ${n.source ? `<div class="news-time">${esc(n.source)}${n.translated ? ' · 🌐 자동번역' : ''}</div>` : ''}
+    ${n.source ? `<div class="news-time">${esc(n.source)}${n.translated ? ' · 자동번역' : ''}</div>` : ''}
   </div>`;
 }
 
@@ -1732,7 +1731,7 @@ function renderHomeAI(watchlist){
     ${tpHtml}
     <div style="padding:8px 10px">
       ${reasons.map(t => `<div class="reason"><span class="b">•</span><span>${esc(t)}</span></div>`).join('') || '<div style="font-size:11px;color:var(--mute)">근거는 전문 보기에서 확인하세요.</div>'}
-      ${warns.length ? `<div class="warn-banner"><span>⚠</span><span>${esc(warns[0])}</span></div>` : ''}
+      ${warns.length ? `<div class="warn-banner"><span>${esc(warns[0])}</span></div>` : ''}
       <button class="btn btn-flat btn-xs" style="margin-top:8px" onclick="showReport(${top.report.id})">전문 보기</button>
     </div>`;
 }
@@ -1885,7 +1884,7 @@ function confDetail(M){
     </div>`;
   }).join('');
   const notes = rs.map(t => `<div style="display:flex;gap:5px;font-size:10.5px;color:var(--sub);line-height:1.45;margin-top:2px"><span style="color:var(--mute)">·</span><span>${esc(t)}</span></div>`).join('');
-  const hh = hints.map(t => `<div style="display:flex;gap:5px;font-size:10.5px;color:var(--accent);line-height:1.45;margin-top:2px"><span>💡</span><span>${esc(t)}</span></div>`).join('');
+  const hh = hints.map(t => `<div style="display:flex;gap:5px;font-size:10.5px;color:var(--accent);line-height:1.45;margin-top:2px"><span>${esc(t)}</span></div>`).join('');
   return `<details style="border-bottom:1px solid var(--line)">
     <summary style="padding:6px 12px;font-size:10.5px;color:var(--mute);cursor:pointer;list-style:none">확신도 근거 ▾</summary>
     <div style="padding:2px 12px 9px">${bars}${notes}${hh}</div>
@@ -1933,14 +1932,14 @@ function renderReportsCards(){
     const reasons = (M.key_reasons || []).slice(0, 3);
     const reasonBlock = reasons.length ? `<div style="padding:9px 12px">
       ${reasons.map(t => `<div class="reason"><span class="b">•</span><span>${esc(t)}</span></div>`).join('')}
-      ${(M.warnings && M.warnings.length) ? `<div class="warn-banner"><span>⚠</span><span>${esc(M.warnings[0])}</span></div>` : ''}
+      ${(M.warnings && M.warnings.length) ? `<div class="warn-banner"><span>${esc(M.warnings[0])}</span></div>` : ''}
     </div>` : '';
     const dur = M.duration_sec ? ` · ${Math.floor(M.duration_sec / 60)}분 ${Math.round(M.duration_sec % 60)}초` : '';
     const isDisc = r.source === 'discovered';
     return `<div class="rcard${isDisc ? ' discovered' : ''}" style="border-top:2px solid ${col}">
       <div class="rcard-hd">
         <span class="rcard-ticker">${esc(r.ticker)}</span>${mktChip(r.market)}
-        ${isDisc ? '<span class="disc-badge">🔎 AI 발굴</span>' : '<span class="wl-badge">관심종목</span>'}
+        ${isDisc ? '<span class="disc-badge">AI 발굴</span>' : '<span class="wl-badge">관심종목</span>'}
         ${M.held === false ? '<span class="unheld-badge">미보유</span>' : ''}
         <span style="flex:1"></span>${verdictChip(r.verdict)}
       </div>
@@ -1956,7 +1955,7 @@ function renderReportsCards(){
       <div class="rcard-foot">
         <span class="date">${esc(r.date)}${dur}</span>
         <button class="btn btn-xs btn-flat" onclick="showReport(${r.id})">전문 보기</button>
-        <button class="btn btn-xs btn-flat" onclick="showLegends('${esc(r.ticker)}','${r.market}')">🏛 거장 5인</button>
+        <button class="btn btn-xs btn-flat" onclick="showLegends('${esc(r.ticker)}','${r.market}')">거장 5인</button>
         ${isDisc
           ? `<button class="btn btn-xs btn-primary" onclick="scanAdd('${esc(r.ticker)}','${r.market}',this)">＋ 관심종목</button>`
           : `<button class="btn btn-xs btn-flat" onclick="analyze('${esc(r.ticker)}','${r.market}')">재분석</button>`}
@@ -1966,7 +1965,7 @@ function renderReportsCards(){
 
   el.innerHTML =
     mine.map(card).join('') +
-    (disc.length ? `<div class="section-divider">🔎 AI가 발굴한 종목 (관심목록 밖)</div>` + disc.map(card).join('') : '');
+    (disc.length ? `<div class="section-divider">AI가 발굴한 종목 (관심목록 밖)</div>` + disc.map(card).join('') : '');
 }
 
 /* ══ 뉴스 피드 ════════════════════════════════════════════════════════════ */
@@ -2023,7 +2022,7 @@ function renderNewsCards(){
     const col = n.impact === '촉매' ? 'var(--up)' : n.impact === '저해' ? 'var(--accent-strong)' : 'var(--line-2)';
     const hasUrl = n.url && n.url.startsWith('http');
     const trBadge = n.translated
-      ? `<span title="기계 번역본 — 원문과 뉘앙스가 다를 수 있습니다" style="font-size:9px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 4px">🌐 자동번역</span>
+      ? `<span title="기계 번역본 — 원문과 뉘앙스가 다를 수 있습니다" style="font-size:9px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 4px">자동번역</span>
          <button class="news-orig-btn" onclick="toggleNewsOrig(this,${n.id})" style="font-size:9.5px;color:var(--mute);background:none;border:none;cursor:pointer;font-family:inherit;padding:0">원문 보기</button>`
       : '';
     return `<div class="ncard" style="border-top:2px solid ${col}">
@@ -2098,9 +2097,9 @@ async function loadScanner(force){
       `${d.scanned}/${d.universe}종목 스캔 · ${esc(d.as_of)}${d.updating ? ' · 갱신 중' : ''}`;
     const secHd = (label) => `<div style="padding:9px 12px 4px;font-size:11px;font-weight:700;color:var(--sub);border-top:1px solid var(--line)">${label}</div>`;
     el.innerHTML =
-      `<div style="padding:9px 12px 4px;font-size:11px;font-weight:700;color:var(--sub)">📡 개별 종목 (S&amp;P 500 + KOSPI 대형주)</div>` +
+      `<div style="padding:9px 12px 4px;font-size:11px;font-weight:700;color:var(--sub)">개별 종목 (S&amp;P 500 + KOSPI 대형주)</div>` +
       (d.top.map(scanRowHtml).join('') || '<div style="padding:12px;color:var(--mute);font-size:12px">유망 종목이 없습니다.</div>') +
-      secHd('🏛 섹터 지수 ETF (S&amp;P 500 섹터 11종)') +
+      secHd('섹터 지수 ETF (S&amp;P 500 섹터 11종)') +
       ((d.sector_etfs || []).map(scanRowHtml).join('') || '<div style="padding:12px;color:var(--mute);font-size:12px">유망 섹터가 없습니다.</div>');
   } catch(e){ el.innerHTML = `<div style="padding:10px 12px;font-size:12px;color:var(--up)">실패: ${esc(e.message)}</div>`; }
 }
@@ -2117,7 +2116,7 @@ async function scanAdd(ticker, market, btn){
 
     await api(`/api/analyze/${ticker}?market=${market}`, { method:'POST' });
     toast(`${ticker} 관심종목 추가 + 분석 시작 (3~5분)`);
-    btn.textContent = '분석 중 ✓';
+    btn.textContent = '분석 요청됨';
     _pfMap = {}; _paLoaded = false;
     if (_panel === 'reports') setTimeout(loadReports, 800);
 
@@ -2144,7 +2143,7 @@ function renderOutlook(d){
     <div class="ol-regime ol-${r.tone}">
       <div class="lbl">현재 시장 국면 · ${esc(d.as_of)}</div>
       <div class="val">${esc(r.label)}</div>
-      <div class="guide">💡 ${esc(r.guide)}</div>
+      <div class="guide">${esc(r.guide)}</div>
       <ul>${r.reasons.map(x => `<li><span>·</span><span>${esc(x)}</span></li>`).join('')}</ul>
       <div style="font-size:10.5px;opacity:.75;margin-top:8px;font-variant-numeric:tabular-nums">
         S&P 500 — 1개월 ${fmtPct(spx.ret_1m)} · 3개월 ${fmtPct(spx.ret_3m)} · 6개월 ${fmtPct(spx.ret_6m)} · 200일선 ${spx.above_ma200 ? '위 ▲' : '아래 ▼'}${d.breadth != null ? ` · 상승 섹터 ${Math.round(d.breadth * 100)}%` : ''}
@@ -2181,7 +2180,7 @@ async function quickAddStock(ticker, btn){
   try {
     await api('/api/watchlist', { method:'POST', body: JSON.stringify({ ticker, market:'US', name }) });
     toast(`${ticker} 관심종목 추가됨`);
-    if (btn){ btn.textContent = '추가됨 ✓'; }
+    if (btn){ btn.textContent = '추가됨'; }
     _pfMap = {}; _paLoaded = false;
   } catch(e){
     toast(e.message === 'Already exists' ? `${ticker}는 이미 목록에 있습니다` : e.message, 'err');
@@ -2259,7 +2258,7 @@ async function autoFetchName(ticker){
   try {
     const d = await api(`/api/stock-info/${encodeURIComponent(ticker)}?market=${market}`);
     document.getElementById('f-name').value = d.name || '';
-    st.textContent = d.name ? '✓' : ''; st.style.color = 'var(--up)';
+    st.textContent = d.name ? '확인됨' : ''; st.style.color = 'var(--up)';
   } catch { st.textContent = ''; }
 }
 async function addStock(){
@@ -2473,7 +2472,7 @@ async function showReport(id){
     document.getElementById('modal-hd-info').innerHTML = `
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
         <span style="font-weight:700;font-size:15px">${esc(r.ticker)}</span>${mktChip(r.market)}${verdictChip(r.verdict)}
-        ${disc ? '<span class="disc-badge">🔎 AI 발굴</span>' : ''}
+        ${disc ? '<span class="disc-badge">AI 발굴</span>' : ''}
         <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--sub)">확신도 ${esc(r.confidence || '—')}${cs != null ? ` (${cs}/100)` : ''} ${confBar(r.confidence)}</span>
       </div>
       <div style="font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums">${esc(r.date)}
@@ -2533,7 +2532,7 @@ let _legendTicker = '', _legendMarket = '';
 async function showLegends(ticker, market){
   _legendTicker = ticker; _legendMarket = market;
   document.getElementById('modal-hd-info').innerHTML = `
-    <div style="font-weight:700;font-size:15px">🏛 월가 거장 5인 — ${esc(ticker)} ${mktChip(market)}</div>
+    <div style="font-weight:700;font-size:15px">월가 거장 5인 — ${esc(ticker)} ${mktChip(market)}</div>
     <div style="font-size:10.5px;color:var(--mute);margin-top:2px">버핏·멍거·그레이엄·린치·드러켄밀러 — 세계적으로 유명한 5명의 투자자라면 어떻게 생각할지 흉내 낸 AI입니다 (실제 그 사람들이 아니에요) · 실제 돈으로 사고팔라는 뜻이 아니라 참고용입니다</div>`;
   document.getElementById('modal-body').innerHTML = `<div style="padding:12px 0"><span class="spin"></span> 불러오는 중…</div>`;
   openModal();
@@ -2554,7 +2553,7 @@ function renderLegendsResult(d){
 
   if (!d){
     document.getElementById('modal-body').innerHTML = head +
-      `<div class="empty"><div class="empty-icon">🏛</div>아직 분석한 적 없는 종목입니다. 위에서 보고 싶은 방식을 고르고 "5인에게 물어보기"를 눌러보세요.<br>
+      `<div class="empty"><div class="empty-icon">—</div>아직 분석한 적 없는 종목입니다. 위에서 보고 싶은 방식을 고르고 "5인에게 물어보기"를 눌러보세요.<br>
       <span style="font-size:11px;color:var(--mute)">돈이 들지 않고, 1~2초 안에 바로 결과가 나옵니다.</span></div>`;
     return;
   }
@@ -2572,7 +2571,7 @@ function renderLegendsResult(d){
         <span style="font-size:11px;color:var(--mute)">확신도 ${v.confidence}</span>
       </div>
       ${(v.reasons || []).map(r => `<div class="reason"><span class="b">•</span><span>${esc(r)}</span></div>`).join('')}
-      ${v.key_risk ? `<div style="font-size:11px;color:var(--warn);margin-top:3px">⚠ ${esc(v.key_risk)}</div>` : ''}
+      ${v.key_risk ? `<div style="font-size:11px;color:var(--warn);margin-top:3px">${esc(v.key_risk)}</div>` : ''}
     </div>`;
   }).join('');
 
@@ -2612,7 +2611,7 @@ async function runLegends(){
       if (d && d.found && d.created_at !== beforeAt){
         clearInterval(poll);
         renderLegendsResult(d);
-        notifyDone(`🏛 ${_legendTicker} 거장 5인 분석 완료`, () => showLegends(_legendTicker, _legendMarket));
+        notifyDone(`${_legendTicker} 거장 5인 분석 완료`, () => showLegends(_legendTicker, _legendMarket));
       } else if (tries >= 20){
         clearInterval(poll);
         if (btn){ btn.disabled = false; btn.textContent = '다시 묻기'; }
@@ -3001,19 +3000,19 @@ function paNarrative(d){
   // 1) 시장과 비교한 출렁임
   if (bm.volatility != null){
     const less = c.volatility < bm.volatility;
-    li.push(['📊', `가격 출렁임은 연 <b>${pct1(c.volatility)}</b>로, 시장(${d.benchmark} ${pct1(bm.volatility)})보다 ${less ? '<b>덜</b> 흔들렸습니다' : '<b>더</b> 흔들렸습니다'}.`]);
+    li.push(['•', `가격 출렁임은 연 <b>${pct1(c.volatility)}</b>로, 시장(${d.benchmark} ${pct1(bm.volatility)})보다 ${less ? '<b>덜</b> 흔들렸습니다' : '<b>더</b> 흔들렸습니다'}.`]);
   } else {
-    li.push(['📊', `가격 출렁임은 연 <b>${pct1(c.volatility)}</b>입니다.`]);
+    li.push(['•', `가격 출렁임은 연 <b>${pct1(c.volatility)}</b>입니다.`]);
   }
   // 2) 수익 효율
   const sj = c.sharpe >= 1.5 ? '매우 잘' : c.sharpe >= 1 ? '잘' : c.sharpe >= 0.5 ? '무난하게' : '아쉽게';
-  li.push(['💰', `위험을 감수한 것에 비해 <b>${sj}</b> 벌었습니다 (효율 지표 ${c.sharpe.toFixed(2)}).`]);
+  li.push(['•', `위험을 감수한 것에 비해 <b>${sj}</b> 벌었습니다 (효율 지표 ${c.sharpe.toFixed(2)}).`]);
   // 3) 최대 하락
-  li.push(['📉', `가장 힘들었던 구간에 고점 대비 <b>${pct1(c.max_drawdown)}</b> 떨어진 적이 있습니다.`]);
+  li.push(['•', `가장 힘들었던 구간에 고점 대비 <b>${pct1(c.max_drawdown)}</b> 떨어진 적이 있습니다.`]);
   // 4) 집중도 경고
   const top = d.per_asset.slice().sort((a,b) => b.weight - a.weight)[0];
   if (top && (top.weight > 0.4 || c.effective_holdings < N * 0.6)){
-    li.push(['⚠️', `<b>${esc(top.ticker)}</b> 한 종목에 <b>${pct1(top.weight)}</b>가 몰려 있어, 이 종목이 흔들리면 전체가 크게 출렁일 수 있습니다.`]);
+    li.push(['•', `<b>${esc(top.ticker)}</b> 한 종목에 <b>${pct1(top.weight)}</b>가 몰려 있어, 이 종목이 흔들리면 전체가 크게 출렁일 수 있습니다.`]);
   }
   // 5) 개선 제안
   const better = ['equal','risk_parity','min_variance']
@@ -3021,9 +3020,9 @@ function paNarrative(d){
     .filter(s => s.sharpe > c.sharpe + 0.1 || (s.volatility < c.volatility * 0.9 && s.sharpe >= c.sharpe - 0.05))
     .sort((a,b) => b.sharpe - a.sharpe)[0];
   if (better){
-    li.push(['💡', `<b>'${esc(better.name)}'</b> 방식으로 비중을 나눠 담으면 위험은 ${better.volatility < c.volatility ? '낮추면서 ' : ''}수익 효율을 <b>${better.sharpe.toFixed(2)}</b>까지 올릴 수 있습니다 (아래 표 참고).`]);
+    li.push(['•', `<b>'${esc(better.name)}'</b> 방식으로 비중을 나눠 담으면 위험은 ${better.volatility < c.volatility ? '낮추면서 ' : ''}수익 효율을 <b>${better.sharpe.toFixed(2)}</b>까지 올릴 수 있습니다 (아래 표 참고).`]);
   } else {
-    li.push(['✅', `현재 비중이 다른 분산 방식보다 크게 뒤처지지 않습니다.`]);
+    li.push(['•', `현재 비중이 다른 분산 방식보다 크게 뒤처지지 않습니다.`]);
   }
   return `<div class="pa-summary">
     <div class="t">한눈에 보기</div>
@@ -3090,7 +3089,7 @@ function renderAnalytics(d){
   const bestSharpe = Math.max(...rows.map(r => r.sharpe));
   const bestVol = Math.min(...rows.map(r => r.volatility));
   const palette = ['var(--accent)','var(--up)','var(--warn)','var(--accent-strong)','var(--sub)','var(--mute)'];
-  const schemeTbl = `<div class="pa-h">💡 이렇게 나눠 담으면?</div>
+  const schemeTbl = `<div class="pa-h">이렇게 나눠 담으면?</div>
   <div class="pa-hint">초록 배경 = 위험 대비 수익이 가장 좋은 방식. 어디까지나 과거 데이터 기준이며 미래 수익을 보장하지 않습니다.</div>
   <div class="tbl-scroll" style="margin-top:6px"><table class="scheme-tbl" style="min-width:540px">
     <thead><tr><th>나누는 방식</th><th>출렁임</th><th>수익 효율</th><th>최대 하락</th><th style="text-align:left;width:130px">비중</th></tr></thead>
@@ -3114,7 +3113,7 @@ function renderAnalytics(d){
 
   // 상관관계
   const L = d.labels;
-  const corrJudge = d.avg_correlation < 0.3 ? '분산 효과가 큽니다 👍' : d.avg_correlation < 0.6 ? '분산 효과는 보통입니다' : '종목들이 함께 움직여 분산 효과가 작습니다 ⚠️';
+  const corrJudge = d.avg_correlation < 0.3 ? '분산 효과가 큽니다' : d.avg_correlation < 0.6 ? '분산 효과는 보통입니다' : '종목들이 함께 움직여 분산 효과가 작습니다';
   const heat = `<div class="pa-h">종목 간 상관관계</div>
   <div class="pa-hint">함께 움직이는 정도 (1=완전히 같이, 0=무관). 평균 <b>${d.avg_correlation.toFixed(2)}</b> — ${corrJudge}</div>
   <div class="tbl-scroll" style="margin-top:6px"><table class="heat">
@@ -3135,7 +3134,7 @@ function renderAnalytics(d){
 
   // 실행 리밸런싱
   const rec = order.find(k => k !== 'current' && d.schemes[k] && d.schemes[k].sharpe === bestSharpe) || 'risk_parity';
-  const rebal = `<div class="pa-h">🎯 이 비중에 맞추려면 (매수·매도)</div>
+  const rebal = `<div class="pa-h">이 비중에 맞추려면 (매수·매도)</div>
   <div class="pa-hint">선택한 방식으로 재조정할 때 필요한 매매입니다. 정수 주 기준 · 세금·수수료 미포함 · 투자 자문 아님.</div>
   <div style="display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap">
     <select id="rb-scheme" style="width:auto;height:30px;font-size:12px">
@@ -3228,7 +3227,7 @@ function renderBacktest(d){
   </table></div>
   <div class="pa-hint" style="margin-top:6px">과거 1년 수익률로 계산한 가상 시뮬레이션입니다. <b>미래 수익을 보장하지 않으며</b>, 실제로는 매매 비용·세금이 추가로 듭니다.</div>`;
   document.getElementById('bt-body').innerHTML =
-    `<div class="pa-hint" style="margin-bottom:8px">⏱️ <b>1년 전에 이 방식대로 나눠서 투자하고, ${d.rebalance_days}일마다 비중을 맞췄다면</b> 평가금액이 어떻게 움직였을지 비교합니다. (시작점 = 1.0)</div>` + svg + tbl;
+    `<div class="pa-hint" style="margin-bottom:8px"><b>1년 전에 이 방식대로 나눠서 투자하고, ${d.rebalance_days}일마다 비중을 맞췄다면</b> 평가금액이 어떻게 움직였을지 비교합니다. (시작점 = 1.0)</div>` + svg + tbl;
 }
 
 const EXIT_REASON_KO = { stop:'손절', target1:'1차 목표', target2:'2차 목표', verdict_sell:'결론 매도 전환', timeout:'보유기간 초과', manual:'수동 청산' };
@@ -3246,8 +3245,8 @@ function renderPaperTrading(d){
   const retCls = (d.total_return_pct || 0) >= 0 ? 'pos' : 'neg';
   const s = d.stats || {};
   document.getElementById('paper-meta').textContent =
-    `가상 시드 ${krw(d.initial_cash_krw)} 로 시작 · 관심종목 + 🔎 AI 발굴 종목의 매수·추가매수 신호를 자동으로 따라간 결과`;
-  const srcBadge = src => src === 'discovered' ? '<span class="disc-badge">🔎 AI 발굴</span>' : '<span class="wl-badge">관심종목</span>';
+    `가상 시드 ${krw(d.initial_cash_krw)} 로 시작 · 관심종목 + AI 발굴 종목의 매수·추가매수 신호를 자동으로 따라간 결과`;
+  const srcBadge = src => src === 'discovered' ? '<span class="disc-badge">AI 발굴</span>' : '<span class="wl-badge">관심종목</span>';
 
   let posHtml = `<div class="empty" style="padding:12px 0"><div class="empty-icon">—</div>보유 중인 가상 포지션이 없습니다.</div>`;
   if (d.positions && d.positions.length){
@@ -3314,7 +3313,7 @@ function renderPaperLearning(l){
   const groups = [
     ['결론별', l.by_verdict, v => verdictChip(v)],
     ['확신도별', l.by_confidence, v => `<b>${esc(v)}</b>`],
-    ['출처별', l.by_source, v => v === 'discovered' ? '<span class="disc-badge">🔎 AI 발굴</span>' : '<span class="wl-badge">관심종목</span>'],
+    ['출처별', l.by_source, v => v === 'discovered' ? '<span class="disc-badge">AI 발굴</span>' : '<span class="wl-badge">관심종목</span>'],
   ].filter(([, rows]) => rows && rows.length);
   if (!groups.length) return '';
   const card = (title, rows, labelFn) => `
@@ -3328,12 +3327,12 @@ function renderPaperLearning(l){
           <span style="flex-shrink:0">${labelFn(r.key)}</span>
           <div style="flex:1;height:4px;background:var(--track);border-radius:2px;position:relative"><div style="position:absolute;left:0;top:0;height:4px;border-radius:2px;background:${col};width:${wr != null ? Math.round(wr * 100) : 0}%"></div></div>
           <span style="color:${col};font-weight:600;min-width:34px;text-align:right">${wr != null ? Math.round(wr * 100) + '%' : '—'}</span>
-          <span style="color:var(--mute);font-size:10px;min-width:32px">${r.count}건${low ? ' ⚠' : ''}</span>
+          <span style="color:var(--mute);font-size:10px;min-width:32px">${r.count}건${low ? ' (표본 적음)' : ''}</span>
         </div>`;
       }).join('')}
     </div>`;
   return `<div class="box" style="margin:0 0 14px;background:var(--card-2,var(--chip))">
-    <div class="box-head" style="border-bottom:none;padding-bottom:0"><span class="box-title" style="font-size:12.5px">📊 학습 인사이트 — 실전 승률</span></div>
+    <div class="box-head" style="border-bottom:none;padding-bottom:0"><span class="box-title" style="font-size:12.5px">학습 인사이트 — 실전 승률</span></div>
     <div style="padding:6px 14px 12px;display:flex;flex-wrap:wrap;gap:16px">
       ${groups.map(([t, r, f]) => card(t, r, f)).join('')}
     </div>
@@ -3818,7 +3817,7 @@ function mbAddNameLookup(){
     st.textContent = '조회 중…';
     try {
       const d = await api(`/api/stock-info/${encodeURIComponent(t)}?market=${MB._addMarket}`);
-      st.textContent = d.name ? `✓ ${d.name}` : '이름을 찾지 못했습니다 (그래도 추가 가능)';
+      st.textContent = d.name ? d.name : '이름을 찾지 못했습니다 (그래도 추가 가능)';
       st.style.color = d.name ? 'var(--up)' : 'var(--mute)';
       MB._addName = d.name || '';
     } catch { st.textContent = ''; MB._addName = ''; }
@@ -4039,7 +4038,7 @@ function mbDiscoveredSection(disc){
     </div>`;
   }).join('');
   return `
-    <div class="m-sec"><b>🔎 AI가 발굴한 종목</b><span style="font-size:11.5px;color:var(--mute)">관심목록 밖</span></div>
+    <div class="m-sec"><b>AI가 발굴한 종목</b><span style="font-size:11.5px;color:var(--mute)">관심목록 밖</span></div>
     <div class="m-pad"><div class="m-card" style="overflow:hidden;border:1.5px dashed var(--accent-line);background:linear-gradient(var(--accent-a06),transparent 60px)">${rows}</div></div>`;
 }
 
@@ -4118,7 +4117,7 @@ async function mbStockList(){
       </div></div>
       ${rest.length && f === '전체' ? `<div class="m-sec"><b style="font-size:15px;color:var(--sub)">미분석</b></div><div class="m-pad"><div class="m-card" style="overflow:hidden">${rest.map(row).join('')}</div></div>` : ''}
       ${f === '전체' ? mbDiscoveredSection(home.discovered) : ''}
-      <div class="m-sec"><b>📡 종목 스캐너</b><span id="m-scan-meta" style="font-size:11.5px;color:var(--mute)"></span></div>
+      <div class="m-sec"><b>종목 스캐너</b><span id="m-scan-meta" style="font-size:11.5px;color:var(--mute)"></span></div>
       <div class="m-pad"><div class="m-card" id="m-scan" style="overflow:hidden"><div style="padding:14px 16px;font-size:12.5px;color:var(--mute)"><span class="spin"></span> 불러오는 중…</div></div></div>
       <div style="height:8px"></div>`;
     mbLoadSigPerf();
@@ -4156,9 +4155,9 @@ async function mbLoadScanner(){
     const stocks = d.top.slice(0, 10);
     const sectors = (d.sector_etfs || []).slice(0, 11);
     box.innerHTML =
-      `<div style="padding:9px 14px 4px;font-size:11px;font-weight:700;color:var(--sub)">📡 개별 종목</div>` +
+      `<div style="padding:9px 14px 4px;font-size:11px;font-weight:700;color:var(--sub)">개별 종목</div>` +
       (stocks.map((x, i) => mbScanRowHtml(x, i === stocks.length - 1)).join('') || '<div style="padding:14px;text-align:center;color:var(--mute);font-size:12.5px">유망 종목 없음</div>') +
-      `<div style="padding:9px 14px 4px;font-size:11px;font-weight:700;color:var(--sub);border-top:1px solid var(--line)">🏛 섹터 지수 ETF (S&amp;P 500)</div>` +
+      `<div style="padding:9px 14px 4px;font-size:11px;font-weight:700;color:var(--sub);border-top:1px solid var(--line)">섹터 지수 ETF (S&amp;P 500)</div>` +
       (sectors.map((x, i) => mbScanRowHtml(x, i === sectors.length - 1)).join('') || '<div style="padding:14px;text-align:center;color:var(--mute);font-size:12.5px">유망 섹터 없음</div>');
   } catch { box.innerHTML = ''; }
 }
@@ -4173,7 +4172,7 @@ async function mbScanAdd(ticker, market, btn){
 
     await api(`/api/analyze/${ticker}?market=${market}`, { method: 'POST' });
     toast(`${ticker} 추가 + 분석 시작`);
-    btn.textContent = '분석중 ✓';
+    btn.textContent = '분석 요청됨';
     MB.home = null;
     setTimeout(() => {
       if (MB.view === 'home') mbHome();
@@ -4269,7 +4268,7 @@ async function mbStock(){
         ${rep ? mbReportBody(M, rep, s.market)
           : `<div style="padding:22px 16px;text-align:center;color:var(--mute);font-size:13px">${busy ? '분석 진행 중… (3~5분)' : '아직 분석 리포트가 없습니다'}<br><button class="m-filter" style="margin-top:10px;background:var(--accent);color:#fff" ${busy ? 'disabled' : 'onclick="mbAnalyze()"'}>${busy ? '분석 중…' : '지금 분석'}</button></div>`}
         ${rep ? `<div style="padding:10px 16px;border-top:1px solid var(--line)">
-          <button class="m-filter" style="width:100%;height:36px;background:var(--chip);color:var(--sub)" onclick="showLegends('${esc(s.ticker)}','${s.market}')">🏛 월가 거장 5인에게 물어보기</button>
+          <button class="m-filter" style="width:100%;height:36px;background:var(--chip);color:var(--sub)" onclick="showLegends('${esc(s.ticker)}','${s.market}')">월가 거장 5인에게 물어보기</button>
         </div>` : ''}
       </div>
     </div>
@@ -4305,7 +4304,7 @@ function mbReportBody(M, rep, market){
     <div style="padding:13px 16px 4px">
       ${reasons.map((t, i) => `<div style="display:flex;gap:9px;font-size:13.5px;line-height:1.6;color:var(--ink-2);margin-bottom:9px"><span style="color:var(--accent);font-size:12px;font-weight:700;flex-shrink:0;padding-top:1px">${i + 1}</span><span>${esc(t)}</span></div>`).join('') || '<div style="font-size:12.5px;color:var(--mute);padding-bottom:9px">근거는 보고서 전문에서 확인하세요.</div>'}
     </div>
-    ${warn ? `<div style="display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:var(--warn);background:var(--warn-soft);border-top:1px solid var(--warn-line);padding:11px 16px"><span style="flex-shrink:0">⚠</span><span>${esc(warn)}</span></div>` : ''}`;
+    ${warn ? `<div style="display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:var(--warn);background:var(--warn-soft);border-top:1px solid var(--warn-line);padding:11px 16px"><span>${esc(warn)}</span></div>` : ''}`;
 }
 function mbTP(v, market){ return market === 'US' ? '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '₩' + Math.round(v).toLocaleString('ko-KR'); }
 async function mbLoadChart(){
@@ -4440,16 +4439,15 @@ async function mbAssets(){
         ${kpis.map(k => `<div class="m-card" style="padding:12px 11px"><div style="font-size:11.5px;color:var(--mute);font-weight:500">${k[0]}</div><div style="font-size:17px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:2px;color:${k[2]}">${k[1]}</div></div>`).join('')}
       </div>
       ${risks.length ? `<div class="m-pad"><div style="background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:14px;padding:12px 14px;display:flex;gap:10px">
-        <span style="color:var(--warn);flex-shrink:0;font-size:14px">⚠</span>
         <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700;color:var(--warn);letter-spacing:-.02em">리스크 경고 ${risks.length}건</div>
         <div style="font-size:12.5px;color:var(--sub);line-height:1.5;margin-top:1px">${risks.map(esc).join(' · ')}</div></div>
       </div></div>` : ''}
-      <div class="m-sec"><b>${esc(txSecLabel)}</b><a onclick="mbOpenPaydaySheet()" style="color:var(--mute)">⚙ 기준일</a><a onclick="mbOpenAddTxSheet()">+ 추가</a></div>
+      <div class="m-sec"><b>${esc(txSecLabel)}</b><a onclick="mbOpenPaydaySheet()" style="color:var(--mute)">기준일</a><a onclick="mbOpenAddTxSheet()">+ 추가</a></div>
       <div id="m-fixed-chips-wrap" style="display:none;padding:0 20px 8px">
         <div id="m-fixed-chips" style="display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px"></div>
       </div>
       <div class="m-pad"><div class="m-card" id="m-tx" style="overflow:hidden"><div class="m-skel" style="height:56px;margin:12px"></div></div></div>
-      <div class="m-sec"><b>🤖 자동 매매 (모의투자)</b><a onclick="mbRunPaperTrade()" style="color:var(--accent)">지금 실행</a></div>
+      <div class="m-sec"><b>자동 매매 (모의투자)</b><a onclick="mbRunPaperTrade()" style="color:var(--accent)">지금 실행</a></div>
       <div class="m-pad"><div class="m-card" id="m-paper" style="overflow:hidden"><div class="m-skel" style="height:56px;margin:12px"></div></div></div>
       ${held.length >= 2 ? `<div class="m-sec"><b>리밸런싱 제안</b>
         <select id="m-rb-scheme" onchange="mbLoadRebalance()" style="width:auto;height:28px;font-size:12px">
@@ -4488,13 +4486,13 @@ function mbRenderPaperTrading(d){
     </div>`).join('');
   const tradeRows = (d.recent_trades || []).slice(0, 5).map((t, i, a) => `
     <div style="display:flex;align-items:center;gap:10px;padding:11px 14px${i < a.length - 1 ? ';border-bottom:1px solid var(--line)' : ''}">
-      <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">${esc(t.ticker)} ${t.entry_source === 'discovered' ? '<span class="disc-badge" style="margin-left:3px">🔎</span>' : ''}</div><div style="font-size:11px;color:var(--mute)">${esc(t.exit_reason_label || t.exit_reason || '')}</div></div>
+      <div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600">${esc(t.ticker)} ${t.entry_source === 'discovered' ? '<span class="disc-badge" style="margin-left:3px">AI</span>' : ''}</div><div style="font-size:11px;color:var(--mute)">${esc(t.exit_reason_label || t.exit_reason || '')}</div></div>
       <div style="font-size:13px;font-weight:700;color:${mbCol(t.pnl_pct)}">${mbPct(t.pnl_pct)}</div>
     </div>`).join('');
   const byConf = (d.learning && d.learning.by_confidence) || [];
   const learnHtml = byConf.length ? `
     <div style="padding:12px 14px;border-bottom:1px solid var(--line)">
-      <div style="font-size:11px;color:var(--mute);margin-bottom:6px">📊 확신도별 실전 승률</div>
+      <div style="font-size:11px;color:var(--mute);margin-bottom:6px">확신도별 실전 승률</div>
       ${byConf.map(r => {
         const wr = r.win_rate;
         const col = wr == null ? 'var(--mute)' : wr >= 0.55 ? 'var(--up)' : wr >= 0.4 ? 'var(--warn)' : 'var(--accent-strong)';
@@ -4518,7 +4516,7 @@ function mbRenderPaperTrading(d){
     ${learnHtml}
     ${posRows || '<div style="padding:18px;text-align:center;color:var(--mute);font-size:12.5px">보유 중인 가상 포지션이 없습니다</div>'}
     ${tradeRows ? `<div style="padding:8px 14px 0;font-size:11px;color:var(--mute)">최근 청산 거래</div>${tradeRows}` : ''}
-    <div style="padding:9px 14px;font-size:10.5px;color:var(--mute);border-top:1px solid var(--line)">⚠ 실제 자금 없는 가상 시뮬레이션 · 관심종목 + 🔎 AI 발굴 종목 포함 · 장중 15분마다 자동 실행</div>`;
+    <div style="padding:9px 14px;font-size:10.5px;color:var(--mute);border-top:1px solid var(--line)">실제 자금 없는 가상 시뮬레이션 · 관심종목 + AI 발굴 종목 포함 · 장중 15분마다 자동 실행</div>`;
 }
 async function mbRunPaperTrade(){
   const box = document.getElementById('m-paper');
@@ -4748,7 +4746,7 @@ async function mbNews(){
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
             ${n.ticker ? `<span style="font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">${esc(n.ticker)}</span>` : ''}
             ${mbImpact(n.impact)}<span style="flex:1"></span>
-            ${n.translated ? '<span style="font-size:10.5px;color:var(--mute)">🌐 자동번역</span>' : ''}
+            ${n.translated ? '<span style="font-size:10.5px;color:var(--mute)">자동번역</span>' : ''}
           </div>
           <a href="${esc(n.url)}" target="_blank" rel="noopener" style="font-size:14.5px;font-weight:600;line-height:1.5;letter-spacing:-.02em;display:block">${esc(n.headline)}</a>
           ${n.summary ? `<div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.summary)}</div>` : ''}

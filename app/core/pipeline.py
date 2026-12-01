@@ -203,30 +203,29 @@ def morning_brief(watchlist: list[dict], date_str: str | None = None) -> str:
 
 
 def _format_brief(date_str: str, macro_note: dict, results: list[dict]) -> str:
-    lines = [f"# 📈 아침 브리핑 — {date_str}\n"]
+    lines = [f"# 아침 브리핑 — {date_str}\n"]
 
-    lines.append("## 🌍 오늘의 시장")
+    lines.append("## 오늘의 시장")
     lines.append(f"- 거시 코멘트: {macro_note.get('macro_comment', macro_note.get('raw', ''))}")
     lines.append(f"- CAPE 판정: {macro_note.get('cape_judgment', '-')}")
     lines.append(f"- 한미 구매력·물가 비교: {macro_note.get('purchasing_power_comparison', '-')}")
     lines.append("")
 
-    lines.append("## 📊 보유 종목별 브리핑")
+    lines.append("## 보유 종목별 브리핑")
     for r in results:
         ticker = r["ticker"]
         market = r.get("market", "")
         if "error" in r:
-            lines.append(f"### {ticker} [{market}] — ⚠️ 분석 실패: {r['error']}")
+            lines.append(f"### {ticker} [{market}] — 분석 실패: {r['error']}")
             continue
 
         advice = r.get("advice", {})
         verdict = advice.get("verdict", "보류")
         confidence = advice.get("confidence", "-")
-        emoji = {"매수": "🟢", "추가매수": "🔵", "보유": "🟡", "매도": "🔴"}.get(verdict, "⚪")
         qr = r.get("quant_risk", {})
 
         lines.append(f"### {ticker} [{market}]")
-        lines.append(f"- **결론**: {emoji}{verdict}  (확신도: {confidence})")
+        lines.append(f"- **결론**: {verdict}  (확신도: {confidence})")
 
         for reason in advice.get("key_reasons", []):
             lines.append(f"- {reason}")
@@ -243,11 +242,11 @@ def _format_brief(date_str: str, macro_note: dict, results: list[dict]) -> str:
         lines.append(f"- Bull vs Bear: {research.get('verdict', '-')}")
 
         for warning in advice.get("warnings", []):
-            lines.append(f"- ⚠️ {warning}")
+            lines.append(f"- {warning}")
 
         lines.append("")
 
-    lines.append("## ⚠️ 면책")
+    lines.append("## 면책")
     lines.append(
         "본 브리핑은 정보 제공·분석 보조 목적이며 투자 자문이 아닙니다. "
         "모든 수치는 가정에 근거한 추정치이며 최종 투자 판단과 책임은 사용자에게 있습니다."
