@@ -1977,6 +1977,7 @@ function renderReportsCards(){
 
 /* ══ 뉴스 피드 ════════════════════════════════════════════════════════════ */
 let _newsAll = [], _newsFilter = '전체', _newsWatchlist = [], _newsTickerFilter = '';
+const NEWS_ORIG_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg>`;
 async function loadNews(){
   const el = document.getElementById('news-cards');
   try {
@@ -2061,7 +2062,7 @@ function renderNewsCards(){
     const hasUrl = n.url && n.url.startsWith('http');
     const trBadge = n.translated
       ? `<span title="기계 번역본 — 원문과 뉘앙스가 다를 수 있습니다" style="font-size:9px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:0 4px">자동번역</span>
-         <button class="news-orig-btn" onclick="toggleNewsOrig(this,${n.id})" style="font-size:9.5px;color:var(--mute);background:none;border:none;cursor:pointer;font-family:inherit;padding:0">원문 보기</button>`
+         <button class="news-orig-btn" data-showing="translated" title="원문 보기" onclick="toggleNewsOrig(this,${n.id})" style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex-shrink:0;color:var(--mute);background:none;border:none;cursor:pointer;padding:0">${NEWS_ORIG_ICON}</button>`
       : '';
     return `<div class="ncard" style="border-top:2px solid ${col}">
       <div class="ncard-hd">
@@ -2083,11 +2084,13 @@ function toggleNewsOrig(btn, id){
   const n = _newsAll.find(x => x.id === id);
   const card = btn.closest('.ncard');
   if (!n || !card) return;
-  const en = btn.textContent === '원문 보기';
+  const en = btn.dataset.showing === 'translated';   // 누르는 순간 원문으로 전환할지
   const hl = card.querySelector('.nc-hl'), sm = card.querySelector('.nc-sum');
   if (hl) hl.textContent = en ? (n.headline_orig || n.headline) : n.headline;
   if (sm) sm.textContent = en ? (n.summary_orig || n.summary || '') : (n.summary || '');
-  btn.textContent = en ? '번역 보기' : '원문 보기';
+  btn.dataset.showing = en ? 'original' : 'translated';
+  btn.title = en ? '번역 보기' : '원문 보기';
+  btn.style.color = en ? 'var(--accent)' : 'var(--mute)';
 }
 
 /* ══ 시장 전망 (섹터 로테이션 + 종목 추천) ══════════════════════════════ */
