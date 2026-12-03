@@ -150,6 +150,10 @@ input[type="number"],input[inputmode="numeric"]{font-variant-numeric:tabular-num
 .pill-row .pills{display:flex;gap:4px;flex-wrap:wrap;flex:1}
 .pill{border:1px solid var(--line-2);border-radius:8px;background:var(--card);color:var(--sub);font-family:inherit;font-size:11px;font-weight:500;height:22px;padding:0 8px;cursor:pointer}
 .pill.on{border-color:var(--accent);background:var(--accent-a10);color:var(--accent)}
+.tick-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);color:var(--sub);font-family:inherit;font-size:11px;font-weight:500;height:24px;padding:0 9px 0 5px;cursor:pointer}
+.tick-chip.on{border-color:var(--accent);background:var(--accent-a10);color:var(--accent)}
+.tick-chip .ini{width:16px;height:16px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;background:var(--chip);color:var(--sub)}
+.tick-chip.on .ini{background:var(--accent);color:#fff}
 
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(316px,1fr));gap:12px;align-items:start}
 .card-grid.news{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
@@ -683,6 +687,7 @@ html.modal-lock,html.modal-lock body{overflow:hidden}
       <div id="news-senti-note" style="font-size:11px;color:var(--sub);line-height:1.5;margin-top:8px"></div>
     </div>
   </div>
+  <div class="pill-row" id="news-ticker-row" style="margin-bottom:6px"></div>
   <div class="pill-row" id="news-filters">
     <div class="pills">
       <button class="pill on" onclick="setNewsFilter('전체',this)">전체</button>
@@ -1969,13 +1974,18 @@ function renderReportsCards(){
 }
 
 /* ══ 뉴스 피드 ════════════════════════════════════════════════════════════ */
-let _newsAll = [], _newsFilter = '전체';
+let _newsAll = [], _newsFilter = '전체', _newsWatchlist = [], _newsTickerFilter = '';
 async function loadNews(){
   const el = document.getElementById('news-cards');
   try {
-    const list = await api('/api/news?limit=50');
+    const [list, wl] = await Promise.all([
+      api('/api/news?limit=50'),
+      api('/api/watchlist').catch(() => _newsWatchlist),
+    ]);
     _newsAll = list;
+    _newsWatchlist = wl || [];
     document.getElementById('badge-news').textContent = list.length;
+    renderNewsTickers();
     renderNewsTop();
     renderNewsCards();
   } catch(e){ el.innerHTML = `<div class="empty" style="color:var(--up)">오류: ${esc(e.message)}</div>`; }
@@ -1985,6 +1995,24 @@ function setNewsFilter(f, btn){
   document.querySelectorAll('#news-filters .pill').forEach(p => p.classList.remove('on'));
   btn.classList.add('on');
   renderNewsCards();
+}
+function setNewsTickerFilter(t, btn){
+  _newsTickerFilter = (_newsTickerFilter === t) ? '' : t;   // 같은 걸 다시 누르면 해제
+  document.querySelectorAll('#news-ticker-row .tick-chip').forEach(p => p.classList.remove('on'));
+  if (_newsTickerFilter) btn.classList.add('on');
+  renderNewsCards();
+}
+function renderNewsTickers(){
+  const el = document.getElementById('news-ticker-row');
+  if (!el) return;
+  if (!_newsWatchlist.length){ el.innerHTML = ''; return; }
+  el.innerHTML = `<span style="font-size:11px;color:var(--mute);align-self:center;margin-right:2px">내 종목</span>` +
+    _newsWatchlist.map(w => {
+      const on = _newsTickerFilter === w.ticker;
+      return `<button class="tick-chip${on ? ' on' : ''}" onclick="setNewsTickerFilter('${esc(w.ticker)}',this)">
+        <span class="ini">${esc(mbInitials(w.name, w.ticker))}</span>${esc(w.ticker)}
+      </button>`;
+    }).join('');
 }
 function renderNewsTop(){
   const groups = { '촉매':[], '중립':[], '저해':[] };
@@ -2017,6 +2045,7 @@ function renderNewsCards(){
   const el = document.getElementById('news-cards');
   let list = _newsAll.slice();
   if (_newsFilter !== '전체') list = list.filter(n => n.impact === _newsFilter);
+  if (_newsTickerFilter) list = list.filter(n => n.ticker === _newsTickerFilter);
   if (!list.length){ el.innerHTML = `<div class="empty"><div class="empty-icon">—</div>해당 조건의 뉴스가 없습니다.</div>`; return; }
   el.innerHTML = list.map(n => {
     const col = n.impact === '촉매' ? 'var(--up)' : n.impact === '저해' ? 'var(--accent-strong)' : 'var(--line-2)';
