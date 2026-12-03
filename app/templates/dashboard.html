@@ -152,7 +152,7 @@ input[type="number"],input[inputmode="numeric"]{font-variant-numeric:tabular-num
 .pill.on{border-color:var(--accent);background:var(--accent-a10);color:var(--accent)}
 .tick-chip{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;border:1px solid var(--line-2);border-radius:8px;background:var(--card);color:var(--sub);font-family:inherit;font-size:11px;font-weight:500;height:24px;padding:0 9px 0 5px;cursor:pointer}
 .tick-chip.on{border-color:var(--accent);background:var(--accent-a10);color:var(--accent)}
-.tick-chip .ini{width:16px;height:16px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;background:var(--chip);color:var(--sub)}
+.ini{width:16px;height:16px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;background:var(--chip);color:var(--sub)}
 .tick-chip.on .ini{background:var(--accent);color:#fff}
 .tick-chip .cnt{color:var(--mute);font-variant-numeric:tabular-nums}
 .tick-chip.on .cnt{color:var(--accent)}
@@ -1327,7 +1327,7 @@ function newsRowHtml(n){
     : `<span class="news-hl">${esc(n.headline)}</span>`;
   return `<div class="news-row">
     <div class="news-meta">
-      <span class="news-tag">${esc(n.ticker)}</span>${mktChip(n.market)}${impactTag(n.impact)}
+      ${tickerIcon(n.ticker)}<span class="news-tag">${esc(n.ticker)}</span>${mktChip(n.market)}${impactTag(n.impact)}
       <span style="flex:1"></span>
       <span class="news-time">${esc(n.published_at)}</span>
     </div>
@@ -2004,6 +2004,10 @@ function setNewsTickerFilter(t, btn){
   if (_newsTickerFilter) btn.classList.add('on');
   renderNewsCards();
 }
+function tickerIcon(ticker){
+  const w = _newsWatchlist.find(x => x.ticker === ticker) || (MB.newsWatchlist || []).find(x => x.ticker === ticker);
+  return `<span class="ini">${esc(mbInitials(w && w.name, ticker))}</span>`;
+}
 function renderNewsTickers(){
   const el = document.getElementById('news-ticker-row');
   if (!el) return;
@@ -2061,7 +2065,7 @@ function renderNewsCards(){
       : '';
     return `<div class="ncard" style="border-top:2px solid ${col}">
       <div class="ncard-hd">
-        <span style="font-size:12px;font-weight:600">${esc(n.ticker)}</span>${mktChip(n.market)}${impactTag(n.impact)}
+        ${tickerIcon(n.ticker)}<span style="font-size:12px;font-weight:600">${esc(n.ticker)}</span>${mktChip(n.market)}${impactTag(n.impact)}
         <span style="flex:1"></span>${trBadge}
       </div>
       <div class="ncard-body">
@@ -4784,7 +4788,7 @@ async function mbNews(){
       <div class="m-pad"><div class="m-card" style="overflow:hidden">
         ${groups[d].map((n, i, a) => `<div style="padding:13px 16px${i < a.length - 1 ? ';border-bottom:1px solid var(--line)' : ''}">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
-            ${n.ticker ? `<span style="font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">${esc(n.ticker)}</span>` : ''}
+            ${n.ticker ? `${tickerIcon(n.ticker)}<span style="font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums">${esc(n.ticker)}</span>` : ''}
             ${mbImpact(n.impact)}<span style="flex:1"></span>
             ${n.translated ? '<span style="font-size:10.5px;color:var(--mute)">자동번역</span>' : ''}
           </div>
