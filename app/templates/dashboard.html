@@ -150,7 +150,7 @@ input[type="number"],input[inputmode="numeric"]{font-variant-numeric:tabular-num
 .pill-row .pills{display:flex;gap:4px;flex-wrap:wrap;flex:1}
 .pill{border:1px solid var(--line-2);border-radius:8px;background:var(--card);color:var(--sub);font-family:inherit;font-size:11px;font-weight:500;height:22px;padding:0 8px;cursor:pointer}
 .pill.on{border-color:var(--accent);background:var(--accent-a10);color:var(--accent)}
-.tick-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);color:var(--sub);font-family:inherit;font-size:11px;font-weight:500;height:24px;padding:0 9px 0 5px;cursor:pointer}
+.tick-chip{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;border:1px solid var(--line-2);border-radius:8px;background:var(--card);color:var(--sub);font-family:inherit;font-size:11px;font-weight:500;height:24px;padding:0 9px 0 5px;cursor:pointer}
 .tick-chip.on{border-color:var(--accent);background:var(--accent-a10);color:var(--accent)}
 .tick-chip .ini{width:16px;height:16px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;background:var(--chip);color:var(--sub)}
 .tick-chip.on .ini{background:var(--accent);color:#fff}
@@ -3696,6 +3696,8 @@ const MB = {
   reportFilter: '전체',
   range: '1개월',
   newsFilter: '전체',
+  newsTickerFilter: '',
+  newsWatchlist: [],
   home: null,          // /api/home 캐시
   pf: {},              // ticker-market → portfolio row
   pfList: [],
@@ -4746,18 +4748,22 @@ async function mbSubmitTx(){
 
 /* ── 뉴스 ── */
 function mbSetNewsFilter(f){ MB.newsFilter = f; mbNews(); }
+function mbSetNewsTickerFilter(t){ MB.newsTickerFilter = (MB.newsTickerFilter === t) ? '' : t; mbNews(); }
 async function mbNews(){
   const el = document.getElementById('m-view');
   el.innerHTML = mbSkel(5);
   try {
-    const list = await api('/api/news?limit=45');
+    const [list, wl] = await Promise.all([
+      api('/api/news?limit=45'),
+      api('/api/watchlist').catch(() => MB.newsWatchlist || []),
+    ]);
     if (MB.view !== 'news') return;
+    MB.newsWatchlist = wl || [];
     const all = list || [];
-    const tickers = [...new Set(all.map(n => n.ticker).filter(Boolean))].slice(0, 4);
-    const filters = ['전체', '촉매', '중립', '저해', ...tickers];
+    const filters = ['전체', '촉매', '중립', '저해'];
     let items = all.slice();
     if (['촉매', '중립', '저해'].includes(MB.newsFilter)) items = items.filter(n => (n.impact || '중립') === MB.newsFilter);
-    else if (MB.newsFilter !== '전체') items = items.filter(n => n.ticker === MB.newsFilter);
+    if (MB.newsTickerFilter) items = items.filter(n => n.ticker === MB.newsTickerFilter);
 
     const cnt = { 촉매: 0, 중립: 0, 저해: 0 };
     all.forEach(n => { cnt[n.impact || '중립'] = (cnt[n.impact || '중립'] || 0) + 1; });
@@ -4783,7 +4789,15 @@ async function mbNews(){
         </div>`).join('')}
       </div></div>`).join('');
 
+    const tickerChips = MB.newsWatchlist.length ? `
+      <div class="m-hscroll" style="padding-top:6px;gap:6px">
+        ${MB.newsWatchlist.map(w => `<button class="tick-chip${w.ticker === MB.newsTickerFilter ? ' on' : ''}" onclick="mbSetNewsTickerFilter('${esc(w.ticker)}')">
+          <span class="ini">${esc(mbInitials(w.name, w.ticker))}</span>${esc(w.ticker)}
+        </button>`).join('')}
+      </div>` : '';
+
     el.innerHTML = `
+      ${tickerChips}
       <div class="m-hscroll" style="padding-top:6px">
         ${filters.map(f => `<button class="m-filter${f === MB.newsFilter ? ' on' : ''}" onclick="mbSetNewsFilter('${esc(f)}')">${esc(f)}</button>`).join('')}
       </div>
