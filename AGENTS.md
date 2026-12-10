@@ -162,9 +162,9 @@ app/entrypoints/scheduler.py     — APScheduler (KST 10:30 + 감시 루프)
 ```
 ANTHROPIC_API_KEY=...
 DB_PATH=data/stock_analyst.db
-HAIKU_MODEL=claude-haiku-4-5-20251001
-SONNET_MODEL=claude-sonnet-4-6
-OPUS_MODEL=claude-opus-4-8
+HAIKU_MODEL=claude-haiku-4-5
+SONNET_MODEL=claude-sonnet-5
+OPUS_MODEL=claude-opus-5
 BRIEF_CRON=0 7 * * *
 WATCHER_INTERVAL_MIN=15
 ```

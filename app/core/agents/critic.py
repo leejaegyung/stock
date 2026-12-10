@@ -68,7 +68,7 @@ class Critic(BaseAgent):
             f"{json.dumps(chief_output, ensure_ascii=False, default=str)}\n\n"
             "위 의견의 논리적 일관성을 검증해 JSON으로 출력하세요."
         )
-        raw = self._call(prompt, max_tokens=2048)
+        raw = self._call(prompt, max_tokens=4096)
         try:
             start = raw.find("{")
             end = raw.rfind("}") + 1
