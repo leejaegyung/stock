@@ -119,3 +119,39 @@ def breakdown_by(trades: list[dict], key: str) -> list[dict]:
     out = [dict(summarize_trades(ts), key=k) for k, ts in groups.items()]
     out.sort(key=lambda x: x["count"], reverse=True)
     return out
+
+
+def signal_breakdown(trades: list[dict]) -> list[dict]:
+    """entry_signal_flags(JSON)가 있는 청산 거래들을 '개별 신호' 단위로 풀어
+    그 신호가 켜져 있었을 때의 승률을 계산한다.
+
+    breakdown_by()는 거래 하나당 값 하나짜리 범주형 키(확신도 등급 등)만 묻는데,
+    신호는 한 거래에 여러 개가 동시에 켜질 수 있어(RSI 과매도 + 저PER 등) 범주형
+    키로는 answer 못 한다 — "RSI 과매도 신호가 실제로 맞았는지" 같은, 종합점수
+    가중치를 코드로 고칠 때 참고할 가장 세밀한 근거다. 역시 가중치를 자동으로
+    바꾸진 않는다 — 사람이 보고 점수표(algo_pipeline.py)를 고칠 근거로만 쓴다.
+
+    :returns: [{"key":"rsi_oversold","count":12,"win_rate":0.75,...}, ...]
+        승률 높은 순. MIN_TRACK_RECORD_N 미만 표본은 제외(노이즈 방지).
+    """
+    import json
+
+    per_signal: dict[str, list[dict]] = {}
+    for t in trades:
+        if t.get("pnl_pct") is None or not t.get("entry_signal_flags"):
+            continue
+        try:
+            flags = json.loads(t["entry_signal_flags"])
+        except (TypeError, ValueError):
+            continue
+        for name, on in flags.items():
+            if on:
+                per_signal.setdefault(name, []).append(t)
+
+    out = [
+        dict(summarize_trades(ts), key=name)
+        for name, ts in per_signal.items()
+        if len(ts) >= MIN_TRACK_RECORD_N
+    ]
+    out.sort(key=lambda x: (x["win_rate"] is not None, x["win_rate"]), reverse=True)
+    return out

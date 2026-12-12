@@ -179,6 +179,7 @@ class PaperTrade(Base):
     entry_verdict = Column(String)
     entry_confidence_score = Column(Integer)
     entry_confidence_grade = Column(String)
+    entry_signal_flags = Column(Text, default="")  # JSON {"rsi_oversold": true, ...} — 신호별 실전 적중률 추적용
     target1 = Column(Float)
     target2 = Column(Float)
     stop = Column(Float)
@@ -222,6 +223,7 @@ def create_all_tables(db_path: str) -> None:
             "ALTER TABLE news_item ADD COLUMN lang TEXT",
             "ALTER TABLE analysis_report ADD COLUMN source TEXT DEFAULT 'watchlist'",
             "ALTER TABLE paper_trade ADD COLUMN entry_source TEXT DEFAULT 'watchlist'",
+            "ALTER TABLE paper_trade ADD COLUMN entry_signal_flags TEXT DEFAULT ''",
         ]
         for sql in migrations:
             try:

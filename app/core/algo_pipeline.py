@@ -3,7 +3,10 @@ LLM-free algorithmic analysis pipeline.
 STOCK_ANALYST_SERVICE.md §4 공식을 그대로 코드로 구현.
 Claude API 없이 동작. formulas.py의 순수 함수 사용.
 """
+from __future__ import annotations
+
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
@@ -178,7 +181,29 @@ def _score_technical(ta: dict) -> tuple[int, list[str]]:
     else:
         score += 5  # 데이터 부족 시 중립
 
-    return min(score, 30), notes
+    # 거래량·볼린저밴드 확인 보너스/페널티 (-2 ~ +2) — vol_ratio·bb_upper/lower는
+    # 이미 _technical_indicators()가 계산해두고도 점수에는 안 쓰고 있던 값들.
+    # 추세에 거래량이 실제로 동반되는지(거래량 없는 상승·하락은 신뢰도가 낮다),
+    # 볼린저밴드 안에서 가격 위치가 RSI와는 다른 각도에서 과열·과매도를 보여준다.
+    vr = ta.get("vol_ratio")
+    if vr is not None:
+        trend_up = p > s50
+        if vr > 1.5 and trend_up:
+            score += 2; notes.append(f"거래량 평균 대비 {vr:.1f}배 — 상승에 거래량 동반 (신뢰도 높음)")
+        elif vr > 1.5 and not trend_up:
+            score -= 1; notes.append(f"거래량 평균 대비 {vr:.1f}배 — 하락에 거래량 동반 (매도 압력 뚜렷)")
+        elif vr < 0.6:
+            notes.append(f"거래량 평균 대비 {vr:.1f}배 — 거래량 저조, 추세 신뢰도 낮음")
+
+    bb_u, bb_l = ta.get("bb_upper"), ta.get("bb_lower")
+    if bb_u and bb_l and bb_u > bb_l:
+        pos = (p - bb_l) / (bb_u - bb_l)
+        if pos > 1.0:
+            score -= 1; notes.append("볼린저밴드 상단 이탈 — 단기 과열 경계")
+        elif pos < 0.0:
+            score += 1; notes.append("볼린저밴드 하단 이탈 — 과매도 반등 기대")
+
+    return min(max(score, 0), 30), notes
 
 
 # ── 4. 펀더멘털 점수 (0 ~ 40) ────────────────────────────────────────────────
@@ -455,6 +480,27 @@ def _score_macro(macro: dict) -> tuple[int, list[str]]:
 
 # ── 6. 뉴스 점수 (0 ~ 10) ────────────────────────────────────────────────────
 
+def _dedupe_news(news_items: list[dict]) -> list[dict]:
+    """같은 사건을 다룬 와이어기사가 여러 매체에 실리면 헤드라인이 동일하거나
+    거의 동일한 경우가 많다 — URL이 다르더라도(=기존 url_hash 중복제거로는
+    못 거름) 감성 점수가 한 사건을 여러 번 세지 않도록 먼저 걸러낸다.
+    """
+    seen: set[str] = set()
+    out: list[dict] = []
+    for item in news_items:
+        url = (item.get("url") or "").strip()
+        norm = re.sub(r"[^0-9a-z가-힣]+", "", (item.get("headline") or "").lower())
+        key = url or norm
+        if (key and key in seen) or (norm and norm in seen):
+            continue
+        if key:
+            seen.add(key)
+        if norm:
+            seen.add(norm)
+        out.append(item)
+    return out
+
+
 def _score_news(news_items: list[dict]) -> tuple[int, list[str]]:
     if not news_items:
         return 5, []
@@ -475,6 +521,50 @@ def _score_news(news_items: list[dict]) -> tuple[int, list[str]]:
     total = pos + neg or 1
     score = int(5 + (pos - neg) / total * 5)
     return max(0, min(10, score)), headlines[:5]
+
+
+# ── 6b. 신호 플래그 (모의투자 신호별 실전 적중률 추적용) ──────────────────────
+
+def _build_signal_flags(ta: dict, info: dict, macro: dict, sector_pe: float | None) -> dict:
+    """진입 시점에 어떤 개별 신호가 켜져 있었는지 불리언으로 남긴다.
+
+    지금까지는 "확신도 등급(상/중/하)"별 모의투자 승률만 추적했는데, 그건 여러
+    신호가 섞인 종합점수 기준이라 "RSI 과매도가 실제로 잘 맞는지" 같은 개별
+    신호의 예측력은 알 수 없었다. 이 플래그를 PaperTrade에 심어두면
+    paper_trading.signal_breakdown()으로 신호 단위 승률을 나중에 뽑을 수 있다
+    — 가중치를 코드로 자동 조정하진 않고, 사람이 보고 점수표를 고칠 근거로 쓴다.
+    """
+    flags: dict = {}
+    if ta.get("ok"):
+        flags["rsi_oversold"] = ta["rsi"] < 35
+        flags["rsi_overbought"] = ta["rsi"] > 65
+        flags["macd_golden_cross"] = ta["macd_hist"] > 0
+        flags["macd_dead_cross"] = ta["macd_hist"] < 0 and ta["macd"] < 0
+        if ta.get("sma200"):
+            flags["above_sma200"] = ta["price"] > ta["sma200"]
+        vr = ta.get("vol_ratio")
+        if vr is not None:
+            flags["volume_confirmed_uptrend"] = vr > 1.5 and ta["price"] > ta["sma50"]
+
+    pe = info.get("trailingPE") or info.get("forwardPE")
+    if pe:
+        ref = sector_pe or 20.0
+        flags["low_per"] = pe < ref * 0.9
+        flags["high_per"] = pe > ref * 1.3
+    roe = info.get("returnOnEquity")
+    if roe is not None:
+        flags["high_roe"] = roe * 100 >= 20
+    de = info.get("debtToEquity")
+    if de is not None:
+        flags["low_debt"] = de < 50
+        flags["high_debt"] = de > 150
+
+    vix = _mv(macro, "VIX")
+    if vix is not None:
+        flags["vix_calm"] = vix < 15
+        flags["vix_fear"] = vix > 25
+
+    return flags
 
 
 # ── 7. Bull / Bear 신호 추출 ─────────────────────────────────────────────────
@@ -809,7 +899,7 @@ def analyze_stock_algo(
                 raw[key] = {} if key != "news" else []
 
     fund   = raw.get("fund", {})
-    news   = raw.get("news", [])
+    news   = _dedupe_news(raw.get("news", []))
     macro  = raw.get("macro", {})
     df     = raw.get("price", pd.DataFrame())
 
@@ -862,6 +952,7 @@ def analyze_stock_algo(
     # Layer 3b — 확신도 (커버리지 · 신호 일치 · 우위 · 경계선 · 뉴스 · 외부검증)
     _info = fund.get("info", {}) or {}
     analyst = _analyst_consensus(_info, ta.get("price"))
+    signal_flags = _build_signal_flags(ta, _info, macro, sector_pe)
     coverage = {
         "technical_ok": bool(ta.get("ok")),
         "has_ma200": ta.get("sma200") is not None,
@@ -916,6 +1007,7 @@ def analyze_stock_algo(
         "chart_breakout":  breakout,
         "held":            held,
         "confidence":      conf,
+        "signal_flags":    signal_flags,
         "research_summary": {
             "verdict": f"강세 신호 {len(bulls)}개 / 약세 신호 {len(bears)}개",
         },

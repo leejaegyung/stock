@@ -419,6 +419,7 @@ def _report_metrics(result: dict) -> dict:
         "held": result.get("held", True),
         "bull_count": len(bulls),
         "bear_count": len(bears),
+        "signal_flags": result.get("signal_flags"),
         "key_reasons": (advice.get("key_reasons") or [])[:3],
         "warnings": (advice.get("warnings") or [])[:2],
         "duration_sec": result.get("_duration_sec"),
@@ -2681,6 +2682,7 @@ def _run_paper_trading() -> dict:
                 entry_report_id=latest.id, entry_verdict=latest.verdict,
                 entry_confidence_score=m.get("confidence_score"),
                 entry_confidence_grade=m.get("confidence_grade"),
+                entry_signal_flags=json.dumps(m.get("signal_flags") or {}, ensure_ascii=False),
                 target1=tp.get("target1"), target2=tp.get("target2"), stop=tp.get("stop"),
                 status="open",
             ))
@@ -2701,7 +2703,7 @@ def _run_paper_trading() -> dict:
 @app.get("/api/paper/status")
 async def paper_status() -> dict:
     """모의투자 계좌 현황: 현금·평가금액·수익률 + 보유 포지션(평가손익 포함) + 최근 거래 이력."""
-    from app.core.paper_trading import EXIT_REASON_LABEL, breakdown_by, summarize_trades
+    from app.core.paper_trading import EXIT_REASON_LABEL, breakdown_by, signal_breakdown, summarize_trades
 
     usd_krw = _macro_cache.get("data", {}).get("usd_krw", {}).get("price") or 1380.0
 
@@ -2753,12 +2755,14 @@ async def paper_status() -> dict:
             "entry_verdict": t.entry_verdict,
             "entry_confidence_grade": t.entry_confidence_grade,
             "entry_source": t.entry_source or "watchlist",
+            "entry_signal_flags": t.entry_signal_flags,
         } for t in all_closed]
         stats = summarize_trades(all_closed_d)
         learning = {
             "by_verdict": breakdown_by(all_closed_d, "entry_verdict"),
             "by_confidence": breakdown_by(all_closed_d, "entry_confidence_grade"),
             "by_source": breakdown_by(all_closed_d, "entry_source"),
+            "by_signal": signal_breakdown(all_closed_d),
             "min_sample_note": "표본이 5건 미만인 구간은 참고용으로만 보세요.",
         }
         equity = round(acct.cash_krw + positions_value)

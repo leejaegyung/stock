@@ -3349,12 +3349,21 @@ function renderPaperTrading(d){
       <button class="btn btn-link" style="color:var(--mute);font-size:11px" onclick="resetPaperTrading()">계좌 초기화</button>
     </div>`;
 }
+const SIGNAL_KO = {
+  rsi_oversold: 'RSI 과매도', rsi_overbought: 'RSI 과매수',
+  macd_golden_cross: 'MACD 골든크로스', macd_dead_cross: 'MACD 데드크로스',
+  above_sma200: '200일선 위', volume_confirmed_uptrend: '거래량 동반 상승',
+  low_per: '저PER', high_per: '고PER', high_roe: '고ROE',
+  low_debt: '저부채', high_debt: '고부채',
+  vix_calm: 'VIX 안정', vix_fear: 'VIX 공포',
+};
 function renderPaperLearning(l){
   if (!l) return '';
   const groups = [
     ['결론별', l.by_verdict, v => verdictChip(v)],
     ['확신도별', l.by_confidence, v => `<b>${esc(v)}</b>`],
     ['출처별', l.by_source, v => v === 'discovered' ? '<span class="disc-badge">AI 발굴</span>' : '<span class="wl-badge">관심종목</span>'],
+    ['신호별 (켜졌을 때)', l.by_signal, v => `<b>${esc(SIGNAL_KO[v] || v)}</b>`],
   ].filter(([, rows]) => rows && rows.length);
   if (!groups.length) return '';
   const card = (title, rows, labelFn) => `

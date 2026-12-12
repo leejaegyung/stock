@@ -1,10 +1,13 @@
 """모의투자 의사결정 로직 — 순수 함수 테스트 (실제 자금 없음)."""
 
+import json
+
 from app.core.paper_trading import (
     breakdown_by,
     compute_pnl,
     position_size,
     should_exit,
+    signal_breakdown,
     summarize_trades,
 )
 
@@ -115,3 +118,42 @@ def test_breakdown_by_missing_key_bucketed_as_unknown():
 
 def test_breakdown_by_empty():
     assert breakdown_by([], "entry_source") == []
+
+
+# ── 신호별 실전 적중률 (signal_breakdown) ────────────────────────────────────
+
+def _signal_trade(pnl_pct, **flags):
+    return {"pnl_pct": pnl_pct, "pnl_krw": pnl_pct * 1000, "entry_signal_flags": json.dumps(flags)}
+
+
+def test_signal_breakdown_splits_by_individual_flag():
+    trades = (
+        [_signal_trade(5.0, rsi_oversold=True, high_roe=True) for _ in range(5)]
+        + [_signal_trade(-3.0, rsi_oversold=False, high_roe=True) for _ in range(5)]
+    )
+    out = {d["key"]: d for d in signal_breakdown(trades)}
+    assert out["rsi_oversold"]["count"] == 5
+    assert out["rsi_oversold"]["win_rate"] == 1.0
+    assert out["high_roe"]["count"] == 10  # 둘 다 high_roe=True
+
+
+def test_signal_breakdown_excludes_small_samples():
+    trades = [_signal_trade(5.0, rsi_oversold=True) for _ in range(3)]  # MIN_TRACK_RECORD_N(5) 미만
+    assert signal_breakdown(trades) == []
+
+
+def test_signal_breakdown_ignores_trades_without_flags():
+    trades = [{"pnl_pct": 1.0, "pnl_krw": 1000}] * 10  # entry_signal_flags 없음
+    assert signal_breakdown(trades) == []
+
+
+def test_signal_breakdown_sorted_by_win_rate_desc():
+    trades = (
+        [_signal_trade(5.0, good_signal=True) for _ in range(5)]
+        + [_signal_trade(-5.0, bad_signal=True) for _ in range(5)]
+    )
+    out = signal_breakdown(trades)
+    assert out[0]["key"] == "good_signal"
+    assert out[0]["win_rate"] == 1.0
+    assert out[1]["key"] == "bad_signal"
+    assert out[1]["win_rate"] == 0.0

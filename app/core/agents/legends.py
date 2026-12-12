@@ -129,6 +129,7 @@ def _buffett(data: dict) -> dict:
     opm = _n(data.get("operating_margin_pct"))
     dte, per = _n(data.get("debt_to_equity_pct")), _n(data.get("per"))
     y10 = _n(data.get("macro_10y_yield"))
+    peer_roe = _n(data.get("peer_avg_roe"))
     s = _Scorer()
 
     if roe is not None:
@@ -138,6 +139,11 @@ def _buffett(data: dict) -> dict:
             s.add(1, f"ROE {roe}%는 양호한 수준")
         else:
             s.add(-1, f"ROE {roe}%는 다소 낮아 자본효율이 아쉬움")
+    if roe is not None and peer_roe is not None and peer_roe > 0:
+        if roe > peer_roe * 1.3:
+            s.add(1, f"ROE {roe}%가 동종업계 평균({peer_roe}%)을 크게 웃돎 — 경쟁우위가 숫자로 확인됨")
+        elif roe < peer_roe * 0.7:
+            s.add(-1, f"ROE {roe}%가 동종업계 평균({peer_roe}%)보다 낮음 — 해자가 경쟁사 대비 약할 수 있음")
     if margin is not None:
         if margin >= 20:
             s.add(1, f"순이익률 {margin}%로 높은 가격 결정력을 시사")
@@ -173,6 +179,7 @@ def _munger(data: dict) -> dict:
     opm = _n(data.get("operating_margin_pct"))
     dte, peg, pbr = _n(data.get("debt_to_equity_pct")), _n(data.get("peg_ratio")), _n(data.get("pbr"))
     inst = _n(data.get("institutional_held_pct"))
+    rec = _n(data.get("analyst_mean_rating"))  # 1=강력매수 ~ 5=매도
     s = _Scorer()
 
     if roe is not None:
@@ -204,6 +211,13 @@ def _munger(data: dict) -> dict:
         s.add(-1, f"PBR {pbr}배 + PEG {peg} — 두 지표 모두 비싸 이중으로 과도한 지불 신호")
     if inst is not None and inst >= 70:
         s.add(1, f"기관 보유비율 {inst}%로 전문투자자들의 신뢰가 확인됨")
+    if rec is not None and s.tilt != 0:
+        # "내 판단과 전문가 집단의 판단이 크게 엇갈리면, 내가 놓친 게 없는지 한 번
+        # 더 점검해본다" — 멍거 특유의 다학제적 자기검증 태도를 가벼운 역-신호로 반영
+        if s.tilt > 0 and rec >= 3.5:
+            s.add(-1, f"애널리스트 평균 의견({rec}/5)이 비관적 — 내가 놓친 리스크가 없는지 재점검 필요")
+        elif s.tilt < 0 and rec <= 1.8:
+            s.add(1, f"애널리스트 평균 의견({rec}/5)이 낙관적 — 내 우려와 반대, 재확인 필요")
 
     key_risk = "복잡성이 숨어있거나(과도한 부채·불투명한 회계) 경영진 신뢰가 흔들릴 경우"
     return s.result(key_risk)
@@ -215,6 +229,8 @@ def _graham(data: dict) -> dict:
     div_yield = _n(data.get("dividend_yield_pct"))
     price, hi, lo = _n(data.get("price")), _n(data.get("week52_high")), _n(data.get("week52_low"))
     peer_per = _n(data.get("peer_avg_per"))
+    peer_roe = _n(data.get("peer_avg_roe"))
+    roe = _n(data.get("roe_pct"))
     cape = _n(data.get("macro_cape"))
     s = _Scorer()
 
@@ -235,6 +251,8 @@ def _graham(data: dict) -> dict:
             s.add(1, f"업종 평균 PER({peer_per}배) 대비 저평가(현재 {per}배)")
         elif per > peer_per * 1.3:
             s.add(-1, f"업종 평균 PER({peer_per}배) 대비 고평가(현재 {per}배)")
+    if roe is not None and peer_roe is not None and peer_roe > 0 and roe < peer_roe * 0.6:
+        s.add(-1, f"ROE {roe}%가 동종업계 평균({peer_roe}%)보다 크게 낮음 — 싸 보여도 구조적으로 열등한 '가치함정'일 위험")
     if dte is not None:
         if dte > 100:
             s.add(-1, f"부채비율 {dte}%로 보수적 재무구조 기준에 못 미침")
@@ -279,6 +297,8 @@ def _lynch(data: dict) -> dict:
     eg, rg = _n(data.get("earnings_growth_pct")), _n(data.get("revenue_growth_pct"))
     qoq = _n(data.get("earnings_qoq_growth_pct"))
     market_cap = _n(data.get("market_cap"))
+    analyst_n = _n(data.get("analyst_count"))
+    upside = _n(data.get("analyst_target_upside_pct"))
     s = _Scorer()
 
     ctype, threshold = _lynch_classify(eg, rg, market_cap)
@@ -306,6 +326,14 @@ def _lynch(data: dict) -> dict:
         s.add(1, f"이익성장({eg}%)이 매출성장({rg}%)보다 빨라 마진 개선 추세")
     if qoq is not None and eg is not None and qoq > eg:
         s.add(1, f"최근 분기 성장({qoq}%)이 연간 성장({eg}%)보다 빨라 가속 중")
+    # "월스트리트가 아직 발견 못 한 종목을 좋아한다" — 린치의 유명한 원칙.
+    # 커버리지 자체를 좋고 나쁜 걸로 보지 않고, 성장주인데 관심이 적으면 가점만 준다
+    # (회생주·대형우량주는 커버리지가 적어도 그 자체가 신호가 아니라서 제외).
+    if analyst_n is not None and ctype in ("고성장주", "중견성장주"):
+        if analyst_n < 5:
+            s.add(1, f"애널리스트 커버리지 {int(analyst_n)}명 — 아직 월스트리트가 덜 주목한 유형")
+        elif analyst_n > 25 and upside is not None and upside < 5:
+            s.add(-1, f"애널리스트 {int(analyst_n)}명이 이미 몰려있고 상승여력({upside}%)도 적음 — 이미 발견된 종목")
 
     key_risk = "성장이 숫자로 뒷받침되지 않으면 PEG가 금세 비싸 보일 수 있음"
     return s.result(key_risk)
@@ -315,7 +343,8 @@ def _druckenmiller(data: dict) -> dict:
     price = _n(data.get("price"))
     sma20, sma50, sma200 = _n(data.get("sma20")), _n(data.get("sma50")), _n(data.get("sma200"))
     rsi, macd = _n(data.get("rsi")), _n(data.get("macd_hist"))
-    ret3m, vix = _n(data.get("return_3m_pct")), _n(data.get("macro_vix"))
+    ret1m, ret3m, ret6m = _n(data.get("return_1m_pct")), _n(data.get("return_3m_pct")), _n(data.get("return_6m_pct"))
+    vix = _n(data.get("macro_vix"))
     cape, y10 = _n(data.get("macro_cape")), _n(data.get("macro_10y_yield"))
     s = _Scorer()
 
@@ -343,6 +372,14 @@ def _druckenmiller(data: dict) -> dict:
             s.add(1, f"최근 3개월 +{ret3m}%의 강한 모멘텀")
         elif ret3m < -10:
             s.add(-1, f"최근 3개월 {ret3m}%로 추세가 꺾임")
+    # 1/3/6개월이 전부 같은 방향이면 "일시적 반등"이 아니라 진짜 추세일 가능성이
+    # 높다 — 3개월 수익률 하나만으론 반짝 반등과 추세를 구분하기 어렵다.
+    rets = [r for r in (ret1m, ret3m, ret6m) if r is not None]
+    if len(rets) == 3:
+        if all(r > 0 for r in rets):
+            s.add(1, f"1·3·6개월 수익률이 전부 플러스({ret1m:+.1f}/{ret3m:+.1f}/{ret6m:+.1f}%) — 일시 반등이 아닌 지속된 추세")
+        elif all(r < 0 for r in rets):
+            s.add(-1, f"1·3·6개월 수익률이 전부 마이너스({ret1m:+.1f}/{ret3m:+.1f}/{ret6m:+.1f}%) — 추세적 하락")
     if vix is not None:
         if vix > 25:
             s.add(-1, f"VIX {vix}로 시장 변동성 확대 — 리스크 축소 선호")

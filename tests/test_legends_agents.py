@@ -84,6 +84,37 @@ def test_confidence_reflects_signal_agreement_not_just_count():
     assert unanimous["confidence"] > split["confidence"]
 
 
+def test_buffett_rewards_peer_relative_roe():
+    strong = LegendAnalyst("버핏").run("A", {"roe_pct": 20, "peer_avg_roe": 10})
+    weak = LegendAnalyst("버핏").run("B", {"roe_pct": 20, "peer_avg_roe": 35})
+    assert any("동종업계 평균" in r for r in strong["reasons"])
+    order = {"매도": -1, "중립": 0, "매수": 1}
+    assert order[strong["verdict"]] >= order[weak["verdict"]]
+
+
+def test_graham_flags_value_trap_via_peer_roe():
+    r = LegendAnalyst("그레이엄").run("A", {"per": 10, "roe_pct": 3, "peer_avg_roe": 15})
+    assert any("가치함정" in reason for reason in r["reasons"])
+
+
+def test_lynch_rewards_low_analyst_coverage_growth_stock():
+    r = LegendAnalyst("린치").run("A", {
+        "earnings_growth_pct": 30, "revenue_growth_pct": 20, "analyst_count": 2,
+    })
+    assert any("월스트리트가 덜 주목" in reason for reason in r["reasons"])
+
+
+def test_druckenmiller_rewards_consistent_multi_timeframe_uptrend():
+    consistent = LegendAnalyst("드러켄밀러").run("A", {
+        "return_1m_pct": 3, "return_3m_pct": 8, "return_6m_pct": 15,
+    })
+    mixed = LegendAnalyst("드러켄밀러").run("B", {
+        "return_1m_pct": -3, "return_3m_pct": 8, "return_6m_pct": -15,
+    })
+    order = {"매도": -1, "중립": 0, "매수": 1}
+    assert order[consistent["verdict"]] >= order[mixed["verdict"]]
+
+
 def test_missing_data_returns_safe_neutral_result():
     for persona in LEGEND_PERSONAS:
         r = LegendAnalyst(persona).run("TEST", {})

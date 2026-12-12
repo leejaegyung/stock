@@ -69,7 +69,10 @@ app/core/quant.py                — 포트폴리오 계량 분석 순수 함수
                                    최소분산)·리밸런싱 백테스트. gs-quant timeseries 스타일, 외부 API 없음
 app/core/paper_trading.py        — 모의투자(가상 매매) 순수 함수 (Layer 1): 켈리 비중 기반 포지션 크기·
                                    청산 트리거(손절>2차목표>1차목표>결론반전>보유기간초과)·손익·승률 집계·
-                                   breakdown_by(결론/확신도/출처별 승률 — "학습 인사이트" 근거).
+                                   breakdown_by(결론/확신도/출처별 승률)·signal_breakdown(진입 시 켜져
+                                   있던 개별 신호별 승률 — RSI 과매도/골든크로스/저PER 등, entry_signal_flags
+                                   JSON 기반. 한 거래에 여러 신호가 동시에 켜질 수 있어 breakdown_by의
+                                   범주형 키로는 못 봄 — "학습 인사이트" 근거, 가중치 자동조정은 안 함).
                                    실제 자금 없음 — 관심종목 + AI 발굴 종목(source='discovered', 최대
                                    _PAPER_DISCOVER_MAX=5 동시보유)의 매수/추가매수 결론 + trade_plan 을
                                    그대로 따라간 가상 체결을 PaperAccount/PaperTrade(entry_source 태그)에
@@ -88,7 +91,13 @@ app/core/algo_pipeline.py        — LLM-free 알고리즘 분석 엔진 (실제
                                    → ③ 절대 컷오프. 둘 다 없으면 밸류에이션 비교 생략(예전엔 종목
                                    자신의 PER×1.1/ROE×0.9와 비교하는 항상-참인 버그가 있었음, 수정됨).
                                    각 분야 판정 근거(RSI·MACD·P/E·ROE 등 해석 문구)를 리포트의
-                                   기술적 지표/펀더멘털 섹션에 그대로 노출(t_notes/f_notes)
+                                   기술적 지표/펀더멘털 섹션에 그대로 노출(t_notes/f_notes).
+                                   기술점수에 거래량(vol_ratio)·볼린저밴드 위치를 보너스/페널티로 반영
+                                   (추세에 거래량이 동반되는지, RSI와 다른 각도의 과매수·과매도).
+                                   _dedupe_news()로 같은 와이어기사가 여러 매체에 실려 감성점수가
+                                   중복 집계되는 걸 헤드라인·URL 기준으로 먼저 제거. 결과에 signal_flags
+                                   (불리언 딕셔너리)를 담아 PaperTrade.entry_signal_flags로 흘려보내
+                                   신호별 실전 적중률 추적의 기초 데이터가 되게 함
 app/db/models.py                 — Watchlist, AnalysisReport, NewsItem, PaperAccount, PaperTrade(모의투자),
                                    AppSetting(key-value 전역 설정 — 가계부 기준일 등),
                                    LegendAnalysis(월가 거장 5인 분석, 종목당 최신 1건만 보관)
