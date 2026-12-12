@@ -604,6 +604,7 @@ html.modal-lock,html.modal-lock body{overflow:hidden}
         <div class="box-head"><span class="box-title">내 계좌</span><span class="box-sub">원화 환산</span></div>
         <div id="home-account"><div style="padding:9px 10px"><div class="skel" style="height:40px"></div></div></div>
       </div>
+      <div class="box" id="home-pick-box" style="display:none;cursor:pointer"></div>
     </div>
 
     <div class="home-col">
@@ -1262,6 +1263,7 @@ async function loadHomeData(){
   renderHomeWatchlist(d.watchlist);
   renderBriefBanner(d.brief_today, d.today);
   renderHomeAI(d.watchlist);
+  renderHomePick(d.discovered);
   if (!d.macro || !Object.keys(d.macro).length) pollMacro();
 
   // 2단계 — 시세(portfolio)는 뒤따라 채움
@@ -1686,6 +1688,35 @@ function renderBriefBanner(briefId, today){
   }
 }
 
+function renderHomePick(discovered){
+  const el = document.getElementById('home-pick-box');
+  if (!el) return;
+  const list = (discovered || []).filter(x => x.report && ['매수', '추가매수'].includes(x.report.verdict));
+  list.sort((a, b) => (((b.report.metrics || {}).ev) ?? -999) - (((a.report.metrics || {}).ev) ?? -999));
+  const pick = list[0];
+  if (!pick){ el.style.display = 'none'; el.onclick = null; return; }
+
+  const M = pick.report.metrics || {};
+  const evStr = M.ev != null ? (M.ev >= 0 ? '+' : '') + M.ev + '%' : '—';
+  const reason = (M.key_reasons || [])[0] || '';
+  el.style.display = '';
+  el.onclick = () => showReport(pick.report.id);
+  el.innerHTML = `
+    <div class="box-head"><span class="box-title">이번주 추천</span><span class="box-sub">AI 발굴 · 클릭해서 자세히</span></div>
+    <div style="padding:10px 12px 12px;display:flex;align-items:center;gap:10px">
+      ${tickerIcon(pick.ticker)}
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-weight:700;font-size:14px">${esc(pick.ticker)}</span>${mktChip(pick.market)}${verdictChip(pick.report.verdict)}
+        </div>
+        <div style="font-size:11px;color:var(--sub);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(reason)}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:13px;font-weight:700;color:${M.ev != null && M.ev < 0 ? 'var(--accent-strong)' : 'var(--up)'}">${evStr}</div>
+        <div style="font-size:10px;color:var(--mute)">기대값</div>
+      </div>
+    </div>`;
+}
 function renderHomeAI(watchlist){
   const box = document.getElementById('home-ai-box');
   const withReport = watchlist.filter(s => s.report);
