@@ -1691,10 +1691,19 @@ function renderBriefBanner(briefId, today){
 function renderHomePick(discovered){
   const el = document.getElementById('home-pick-box');
   if (!el) return;
-  const list = (discovered || []).filter(x => x.report && ['매수', '추가매수'].includes(x.report.verdict));
+  el.style.display = '';
+  // 매도 판정만 제외 — 매수·추가매수가 없는 날도 '보유'급 중에 기대값 높은 픽은
+  // 있을 수 있어서, 아예 숨기는 대신 실제 판정 그대로(배지로) 보여준다.
+  const list = (discovered || []).filter(x => x.report && x.report.verdict !== '매도');
   list.sort((a, b) => (((b.report.metrics || {}).ev) ?? -999) - (((a.report.metrics || {}).ev) ?? -999));
   const pick = list[0];
-  if (!pick){ el.style.display = 'none'; el.onclick = null; return; }
+  if (!pick){
+    el.onclick = null;
+    el.innerHTML = `
+      <div class="box-head"><span class="box-title">이번주 추천</span><span class="box-sub">AI 발굴</span></div>
+      <div style="padding:14px 12px;font-size:11.5px;color:var(--mute)">스캐너가 관심목록 밖 종목을 아직 분석 중입니다 — 매일 06:40에 새로 찾습니다.</div>`;
+    return;
+  }
 
   const M = pick.report.metrics || {};
   const evStr = M.ev != null ? (M.ev >= 0 ? '+' : '') + M.ev + '%' : '—';
